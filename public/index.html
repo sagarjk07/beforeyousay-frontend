@@ -63,7 +63,15 @@
     .shot-dropzone.drag { border-color: #d4ff3f; background: rgba(212,255,63,0.08); }
     .shot-preview { max-width: 100%; max-height: 320px; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.2); }
     /* GC-EVOLUTION: verdict badge (one per verdict) + outcome buttons. */
-    .verdict-badge { display: inline-block; padding: 0.6rem 1.2rem; border-radius: 9999px; font-size: 1.05rem; font-weight: 800; }
+    .verdict-badge { display: inline-block; padding: 0.8rem 1.6rem; border-radius: 9999px; font-size: 1.35rem; font-weight: 800; }
+    /* UI batch 1: mode chips scroll horizontally on narrow screens
+       instead of wrapping into a ragged block. */
+    .mode-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .mode-scroll::-webkit-scrollbar { display: none; }
+    .mode-scroll .mode-btn { flex-shrink: 0; }
+    /* UI batch 1: softer "getting long" cue on the main text counter
+       past 250 chars — the 500 limit is unchanged. */
+    .char-count-long { color: #fbbf24; }
     .verdict-send { background: #d4ff3f; color: #160a2e; }
     .verdict-tweak { background: #fbbf24; color: #160a2e; }
     .verdict-wait { background: #fb923c; color: #160a2e; }
@@ -132,8 +140,8 @@
   <!-- App Card -->
   <!-- Shared result banner (read-only view, shown by JS when #r= is in the URL). -->
   <div id="shared-banner" class="hidden mb-6 rounded-2xl p-5 border text-center" style="background: rgba(212,255,63,0.1);border-color: rgba(255,255,255,0.1)">
-    <p class="text-sm font-bold text-white mb-1">Someone shared this result with you</p>
-    <p class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">This is a read-only result — no login needed to see it.</p>
+    <p class="text-sm font-bold text-white mb-1">A friend checked a text before sending it — and shared the result with you</p>
+    <p class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">Pick the reply you'd send below, then try a check of your own. Free, no sign-up, no login needed.</p>
     <button id="shared-try-btn" type="button" class="px-6 py-3 rounded-xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Try it yourself</button>
   </div>
   <div id="shared-vote" class="hidden mb-6 rounded-2xl p-5 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
@@ -148,9 +156,10 @@
   </div>
   <!-- Vote card page (live vote, shown by JS when #/vote/<id> is in the URL). -->
   <div id="vote-page" class="hidden mb-6 rounded-2xl p-5 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-    <p class="text-sm font-bold text-white mb-1">Someone shared a vote with you</p>
+    <p class="text-sm font-bold text-white mb-1">A friend wants your help picking a reply</p>
     <p class="text-sm font-bold text-white mb-1">The verdict: <span id="vote-page-verdict"></span></p>
     <h3 class="text-lg font-bold text-white mb-3">Which would you send?</h3>
+    <p class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">They got three replies from BeforeYouSay — tap the one you'd send. No sign-up needed.</p>
     <div class="space-y-3">
       <button type="button" id="vote-page-1" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed whitespace-pre-wrap" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.2)"></button>
       <button type="button" id="vote-page-2" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed whitespace-pre-wrap" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.2)"></button>
@@ -191,7 +200,7 @@
 
     <!-- Text check: five modes, one shared input + results layout -->
     <div id="panel-rizz">
-      <div id="mode-picker" class="flex flex-wrap gap-2 mb-4">
+      <div id="mode-picker" class="mode-scroll flex gap-2 mb-4">
         <button type="button" data-mode="rizz" class="mode-btn active">Rizz Check</button>
         <button type="button" data-mode="reply" class="mode-btn">What do I say back?</button>
         <button type="button" data-mode="opener" class="mode-btn">First text</button>
@@ -203,6 +212,7 @@
         <button type="button" data-mode="deescalate" class="mode-btn">De-escalate a fight</button>
         <button type="button" data-mode="roast" class="mode-btn">Roast my typing</button>
       </div>
+      <p class="mb-4"><a href="#guides" class="text-sm font-bold" style="color: #d4ff3f;">Common situations — browse the guides ↓</a></p>
       <div class="flex flex-wrap items-center gap-2 mb-4">
         <label for="person-picker" class="text-sm font-bold text-white">Who is this for?</label>
         <select id="person-picker" class="py-2 px-3 rounded-xl border text-sm font-bold text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></select>
@@ -239,13 +249,18 @@
           <textarea id="rizz-text" placeholder="Paste the text here… e.g. hey, what are you up to" rows="4" maxlength="500" class="w-full p-5 rounded-2xl border rizz-input focus:outline-none focus:ring-4 resize-none font-medium text-base transition-all duration-200 text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></textarea>
           <div class="flex justify-end px-1"><span class="text-sm font-medium"><span id="rizz-text-char-count">0</span><span style="color: rgba(255,255,255,0.5);"> / 500</span></span></div>
         </div>
-        <div>
-          <label for="style-sample" class="block text-sm font-bold text-white mb-1">How I usually text (optional)</label>
-          <input id="style-sample" type="text" maxlength="280" placeholder="lowercase, short, lots of lol" class="w-full p-3 rounded-xl border rizz-input focus:outline-none text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)">
-        </div>
-        <div>
-          <label for="style-examples" class="block text-sm font-bold text-white mb-1">Texts you actually sent (optional)</label>
-          <textarea id="style-examples" rows="2" maxlength="500" placeholder="Paste 2-3 texts you actually sent, one per line — this teaches your voice better than a description." class="w-full p-3 rounded-xl border rizz-input focus:outline-none text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></textarea>
+        <div id="sound-like-me-wrap">
+          <button id="sound-like-me-toggle" type="button" aria-expanded="false" class="text-sm font-bold px-1 py-1" style="color: rgba(255,255,255,0.8);">Sound like me (optional) — make replies sound like you ▾</button>
+          <div id="sound-like-me-fields" class="hidden space-y-3 mt-2">
+            <div>
+              <label for="style-sample" class="block text-sm font-bold text-white mb-1">How I usually text (optional)</label>
+              <input id="style-sample" type="text" maxlength="280" placeholder="lowercase, short, lots of lol" class="w-full p-3 rounded-xl border rizz-input focus:outline-none text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)">
+            </div>
+            <div>
+              <label for="style-examples" class="block text-sm font-bold text-white mb-1">Texts you actually sent (optional)</label>
+              <textarea id="style-examples" rows="2" maxlength="500" placeholder="Paste 2-3 texts you actually sent, one per line — this teaches your voice better than a description." class="w-full p-3 rounded-xl border rizz-input focus:outline-none text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></textarea>
+            </div>
+          </div>
         </div>
         <span id="rizz-error-msg" class="hidden text-sm font-medium border px-4 py-2 rounded-xl" style="color: #fca5a5; background: rgba(239,68,68,0.1); border-color: rgba(248,113,113,0.3)"></span>
         <button id="rizz-check-btn" type="button" class="w-full font-bold py-4 px-8 rounded-2xl text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" style="background: #d4ff3f; color: #160a2e;" disabled>
@@ -263,7 +278,7 @@
     <div id="panel-shot" class="hidden">
       <h3 class="text-lg font-bold text-white mb-1">Screenshot check</h3>
       <p class="text-sm mb-4" style="color: rgba(255,255,255,0.7);">Screenshot the conversation, drop it here, and we'll read the vibe and write your next reply. The screenshot is read once and never stored.</p>
-      <div id="shot-mode-picker" class="flex flex-wrap gap-2 mb-4">
+      <div id="shot-mode-picker" class="mode-scroll flex gap-2 mb-4">
         <button type="button" data-mode="rizz" class="mode-btn active">Rizz Check</button>
         <button type="button" data-mode="reply" class="mode-btn">What do I say back?</button>
         <button type="button" data-mode="opener" class="mode-btn">First text</button>
@@ -345,6 +360,9 @@
             <p id="rizz-reply-chill" class="whitespace-pre-wrap leading-relaxed text-base pr-16 text-white"></p>
             <button onclick="copyText('rizz-reply-chill', this)" class="copy-btn absolute top-3 right-3 rizz-ghost text-white text-xs font-bold px-3 py-2.5 rounded-lg">Copy</button>
           </div>
+        </div>
+        <div class="pt-1">
+          <button id="rizz-copy-all-btn" type="button" class="w-full py-3 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Copy all three replies</button>
         </div>
         <div id="rizz-sent-wrap" class="pt-2">
           <button id="rizz-sent-btn" type="button" class="w-full py-3 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">I sent it</button>
@@ -526,6 +544,7 @@
     <p class="text-sm mb-4" style="color: rgba(255,255,255,0.7);"><span id="history-count">0</span> saved <span id="history-location">on this device</span>. Tap one to open it again.</p>
     <p id="sync-status" class="text-sm mb-4" style="color: rgba(255,255,255,0.6);" role="status"></p>
     <p id="history-empty" class="text-sm" style="color: rgba(255,255,255,0.6);">No history yet. Your next rizz check will appear here.</p>
+    <div id="history-filters" class="flex flex-wrap gap-2 mb-4"></div>
     <div id="history-list" class="space-y-3"></div>
   </section>
 
@@ -557,7 +576,7 @@
   <p class="mb-2">Made for fun — roasts are light-hearted, never mean. Don't send anything you'd regret.</p>
   <p class="mb-2">AI helps you find the words. You send them.</p>
   <p class="mb-2">Questions? <a href="mailto:hello@beforeyousay.com" class="text-white rizz-link-hover font-medium transition-colors">hello@beforeyousay.com</a></p>
-  <div class="mb-2">
+  <div id="guides" class="mb-2">
     <p class="mb-2 font-bold text-white">Guides</p>
     <ul id="guides-index" style="display: flex;flex-direction: column;gap: 0.25rem;">
       <li><a href="#/left-on-read" class="text-white rizz-link-hover font-medium transition-colors">Left on read</a></li>
@@ -1126,10 +1145,25 @@
     try { when = it.outcome.at ? " · " + new Date(it.outcome.at).toLocaleString("en-AU", { day: "numeric", month: "short" }) : ""; } catch (e) { /* ignore */ }
     return "Outcome: " + OUTCOME_LABELS[it.outcome.value] + when;
   }
+  /* UI batch 1: history filters — one active filter at a time
+     (all / one mode / one person), client-side only, no new storage. */
+  var historyFilter = { kind: "all", value: "" };
   function renderHistory() {
-    const items = loadHistory();
-    document.getElementById("history-count").textContent = items.length;
-    document.getElementById("history-empty").classList.toggle("hidden", items.length > 0);
+    const allItems = loadHistory();
+    const items = allItems.filter(function (it) {
+      if (historyFilter.kind === "mode") return it.type === "rizz" && (it.mode || "rizz") === historyFilter.value;
+      if (historyFilter.kind === "person") return it.person === historyFilter.value;
+      return true;
+    });
+    document.getElementById("history-count").textContent = allItems.length;
+    const emptyEl = document.getElementById("history-empty");
+    if (items.length === 0) {
+      emptyEl.classList.remove("hidden");
+      emptyEl.textContent = allItems.length === 0 ? "No history yet. Your next rizz check will appear here." : "Nothing here for that filter yet.";
+    } else {
+      emptyEl.classList.add("hidden");
+    }
+    renderHistoryFilters();
     const list = document.getElementById("history-list");
     list.innerHTML = items.map(function (it) {
       const when = new Date(it.createdAt).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -1153,6 +1187,30 @@
         + '<button data-history-delete="' + escapeHtml(it.id) + '" class="px-3 py-2.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Delete</button></div></article>';
     }).join("");
     renderPlan(); /* A check was added, cleared or deleted, so today's remaining checks changed too */
+  }
+
+  function renderHistoryFilters() {
+    const wrap = document.getElementById("history-filters");
+    if (!wrap) return;
+    const items = loadHistory();
+    const modes = [];
+    const people = [];
+    items.forEach(function (it) {
+      if (it.type !== "rizz") return;
+      const m = it.mode || "rizz";
+      if (modes.indexOf(m) === -1) modes.push(m);
+      if (it.person && people.indexOf(it.person) === -1) people.push(it.person);
+    });
+    const names = {};
+    loadPeople().forEach(function (p) { names[p.id] = p.name; });
+    let html = '<button type="button" data-history-filter="all" class="mode-btn' + (historyFilter.kind === "all" ? " active" : "") + '">All</button>';
+    modes.forEach(function (m) {
+      html += '<button type="button" data-history-filter="mode:' + escapeHtml(m) + '" class="mode-btn' + (historyFilter.kind === "mode" && historyFilter.value === m ? " active" : "") + '">' + escapeHtml(HISTORY_MODE_LABELS[m] || m) + '</button>';
+    });
+    people.forEach(function (pid) {
+      html += '<button type="button" data-history-filter="person:' + escapeHtml(pid) + '" class="mode-btn' + (historyFilter.kind === "person" && historyFilter.value === pid ? " active" : "") + '">' + escapeHtml(names[pid] || "Someone") + '</button>';
+    });
+    wrap.innerHTML = html;
   }
 
   document.getElementById("history-list").addEventListener("click", function (e) {
@@ -1190,6 +1248,15 @@
         }
       }
     }
+  });
+  document.getElementById("history-filters").addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-history-filter]");
+    if (!btn) return;
+    const f = btn.getAttribute("data-history-filter");
+    if (f === "all") historyFilter = { kind: "all", value: "" };
+    else if (f.indexOf("mode:") === 0) historyFilter = { kind: "mode", value: f.slice(5) };
+    else if (f.indexOf("person:") === 0) historyFilter = { kind: "person", value: f.slice(7) };
+    renderHistory();
   });
   document.getElementById("clear-history-btn").addEventListener("click", function () {
     if (!confirm("Delete all history on this device?")) return;
@@ -1313,7 +1380,12 @@
      Setting the counter here, directly, is what actually fixes it. */
   function updateCharCounter(boxId, countId) {
     const box = document.getElementById(boxId); const el = document.getElementById(countId);
-    if (box && el) el.textContent = box.value.length;
+    if (box && el) {
+      el.textContent = box.value.length;
+      /* UI batch 1: a softer "getting long" cue past 250 chars on
+         the main text box — the 500 limit is unchanged. */
+      if (boxId === "rizz-text") el.classList.toggle("char-count-long", box.value.length > 250);
+    }
   }
 
   /* ---------- Batch 13 fresh token + retry ----------
@@ -1625,6 +1697,29 @@
     });
   }
 
+  /* UI batch 1: one tap copies all three replies, each with its
+     label, separated by a blank line. Clipboard only — unlike a
+     single copy it does not set the person's "last sent" reply. */
+  function copyAllReplies(btn) {
+    const ids = ["rizz-reply-smooth", "rizz-reply-funny", "rizz-reply-chill"];
+    const labels = ["rizz-reply-label-1", "rizz-reply-label-2", "rizz-reply-label-3"];
+    const parts = [];
+    ids.forEach(function (id, i) {
+      const el = document.getElementById(id);
+      const text = el ? el.textContent.trim() : "";
+      if (!text) return;
+      const lab = document.getElementById(labels[i]);
+      parts.push((lab ? lab.textContent.trim() : "") + ": " + text);
+    });
+    if (!parts.length) return;
+    copyPlainText(parts.join("\n\n"), function (ok) {
+      if (!btn) return;
+      const orig = btn.textContent;
+      btn.textContent = ok ? "✓ Copied all three" : "Copy failed — try one at a time";
+      setTimeout(function () { btn.textContent = orig; }, 2000);
+    });
+  }
+
   /* ---------- Rizz Check ---------- */
   const RIZZ_MAX_CHARS = 500;
   const RIZZ_TIMEOUT_MS = 90000;
@@ -1686,6 +1781,11 @@
     document.querySelectorAll("#mode-picker [data-mode]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-mode") === mode);
     });
+    /* UI batch 1: in Roast my typing the main field IS "texts you
+       actually sent", so the Sound-like-me fields stay hidden
+       entirely there; everywhere else they sit behind a disclosure. */
+    const slmWrap = document.getElementById("sound-like-me-wrap");
+    if (slmWrap) slmWrap.classList.toggle("hidden", mode === "roast");
     updateRizzCheckButton();
   }
 
@@ -1926,10 +2026,25 @@
        three replies, then beforeyousay.com. No roast — and the big
        number is no longer the whole image; the score is a small
        line under the verdict. */
+    /* UI batch 1: punchier, more branded card — a big BEFOREYOUSAY
+       wordmark up top, and the verdict shrinks to fit one line
+       instead of running off the edge on long verdicts. */
     ctx.textAlign = "center";
     ctx.fillStyle = "#d4ff3f";
-    ctx.font = "bold 84px Inter, sans-serif";
-    ctx.fillText("Verdict: " + (VERDICT_LABELS[data.verdict] || ""), W / 2, 190);
+    ctx.font = "bold 44px Inter, sans-serif";
+    ctx.fillText("BEFOREYOUSAY", W / 2, 84);
+    ctx.fillStyle = "rgba(212,255,63,0.5)";
+    ctx.fillRect(W / 2 - 60, 108, 120, 4);
+    ctx.fillStyle = "#d4ff3f";
+    let vFont = 84;
+    const verdictText = "Verdict: " + (VERDICT_LABELS[data.verdict] || "");
+    ctx.font = "bold " + vFont + "px Inter, sans-serif";
+    if (ctx.measureText) {
+      const vWidth = ctx.measureText(verdictText).width;
+      if (vWidth > W - 80) vFont = Math.max(48, Math.floor(vFont * (W - 80) / vWidth));
+      ctx.font = "bold " + vFont + "px Inter, sans-serif";
+    }
+    ctx.fillText(verdictText, W / 2, 200);
     const scoreText = (typeof data.score === "number" ? Math.round(data.score) : 0) + "/100" + (data.label ? " · " + data.label : "");
     ctx.fillStyle = "rgba(255,255,255,0.7)";
     ctx.font = "bold 36px Inter, sans-serif";
@@ -1955,7 +2070,7 @@
     });
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(255,255,255,0.6)";
-    ctx.font = "bold 30px Inter, sans-serif";
+    ctx.font = "bold 34px Inter, sans-serif";
     ctx.fillText("beforeyousay.com", W / 2, 1075);
     return canvas;
   }
@@ -2240,6 +2355,7 @@
         const _personId = getSelectedPersonId();
         if (_personId) refreshPersonSummary(_personId, text, null, currentMode);
         displayRizz(data);
+        markFirstCheckDone();
       });
     }).catch(function (err) {
       rizzStopLoading();
@@ -2247,6 +2363,7 @@
     });
   });
 
+  document.getElementById("rizz-copy-all-btn").addEventListener("click", function () { copyAllReplies(this); });
   document.getElementById("rizz-copy-result-btn").addEventListener("click", function () {
     const it = getCurrentHistoryItem();
     if (!it || !it.result) {
@@ -2406,6 +2523,19 @@
     });
     return { counts: counts, last: last };
   }
+  /* UI batch 1: the last check date for a person comes from this
+     device's history (newest check for them), falling back to the
+     last outcome date (last_checked_at from the cloud). No new
+     backend field — both are already on the client. */
+  function lastCheckAtFor(personId) {
+    let best = 0;
+    loadHistory().forEach(function (it) {
+      if (it.person !== personId || !it.createdAt) return;
+      const t = new Date(it.createdAt).getTime();
+      if (!isNaN(t) && t > best) best = t;
+    });
+    return best || null;
+  }
   function renderPeople() {
     const people = loadPeople();
     const picker = document.getElementById("person-picker");
@@ -2427,11 +2557,14 @@
           const stats = p.counts ? { counts: p.counts, last: p.lastOutcome } : personOutcomeStats(p.id);
           const counts = "Warm " + stats.counts.warm + " · Cold " + stats.counts.cold + " · Nothing " + stats.counts.nothing + " · Plans " + stats.counts.plans;
           const last = stats.last ? "Last: " + OUTCOME_LABELS[stats.last.value] : "No outcomes yet";
+          const lastAt = lastCheckAtFor(p.id) || (stats.last && stats.last.at ? new Date(stats.last.at).getTime() : null);
+          const lastCheck = lastAt ? new Date(lastAt).toLocaleString("en-AU", { day: "numeric", month: "short" }) : "";
           return '<div class="p-3 rounded-xl border" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.1)">'
             + '<p class="text-sm font-bold text-white">' + escapeHtml(p.name) + ' <span style="color: rgba(255,255,255,0.6);">(' + escapeHtml(p.relationship || "other") + ')</span></p>'
             + (p.notes ? '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.7);">' + escapeHtml(p.notes) + '</p>' : '')
             + (p.summary ? '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.7);">About them: ' + escapeHtml(p.summary) + '</p>' : '')
             + (p.lastReply ? '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.7);">Last sent: ' + escapeHtml(p.lastReply.slice(0, 80)) + (p.lastReply.length > 80 ? "…" : "") + '</p>' : '')
+            + (lastCheck ? '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.6);">Last checked: ' + escapeHtml(lastCheck) + '</p>' : '')
             + '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.6);">' + counts + '</p>'
             + '<p class="text-xs" style="color: rgba(255,255,255,0.6);">' + escapeHtml(last) + '</p>'
             + '<div class="flex gap-2 mt-2"><button type="button" data-person-edit="' + escapeHtml(p.id) + '" class="px-3 py-1.5 rounded-lg border text-xs font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Edit</button>'
@@ -3464,7 +3597,23 @@
     const h = document.getElementById("ios-install-help");
     if (h) h.classList.add("hidden");
   }
+  /* UI batch 1: the install prompt only appears after the first
+     successful check result — never on first load. Once dismissed
+     it stays dismissed, as before. */
+  const FIRST_CHECK_KEY = "beforeyousay.first-check-done.v1";
+  function hasCompletedCheck() {
+    try { return localStorage.getItem(FIRST_CHECK_KEY) === "1"; } catch (e) { return false; }
+  }
+  function markFirstCheckDone() {
+    try { localStorage.setItem(FIRST_CHECK_KEY, "1"); } catch (e) { /* storage unavailable */ }
+    showInstallHelpIfNeeded();
+    if (deferredInstallPrompt && !installDismissed()) {
+      const b = document.getElementById("install-banner");
+      if (b) b.classList.remove("hidden");
+    }
+  }
   function showInstallHelpIfNeeded() {
+    if (!hasCompletedCheck()) return;
     if (installDismissed()) return;
     const isIOS = /iPad|iPhone|iPod/.test(navigator.platform || "") || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ""));
     if (isIOS) {
@@ -3475,7 +3624,7 @@
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferredInstallPrompt = e;
-    if (!installDismissed()) {
+    if (!installDismissed() && hasCompletedCheck()) {
       const b = document.getElementById("install-banner");
       if (b) b.classList.remove("hidden");
     }
@@ -3546,6 +3695,15 @@
     styleSampleInput.value = getStyleSample();
     styleSampleInput.addEventListener("input", function () { saveStyleSample(styleSampleInput.value); });
   }
+  /* UI batch 1: "Sound like me" disclosure — collapsed by default;
+     the fields still save and send exactly as before when opened. */
+  const slmToggle = document.getElementById("sound-like-me-toggle");
+  if (slmToggle) slmToggle.addEventListener("click", function () {
+    const fields = document.getElementById("sound-like-me-fields");
+    if (!fields) return;
+    const nowHidden = fields.classList.toggle("hidden");
+    slmToggle.setAttribute("aria-expanded", nowHidden ? "false" : "true");
+  });
   const shotFileInput = document.getElementById("shot-file");
   if (shotFileInput) shotFileInput.addEventListener("change", function () { handleShotFile(shotFileInput.files && shotFileInput.files[0]); });
   const shotDropzone = document.getElementById("shot-dropzone");
@@ -3617,6 +3775,7 @@
         currentHistoryId = saved.id;
         recordStreakDay();
         displayRizz(data);
+        markFirstCheckDone();
       });
     }).catch(function (err) {
       if (btn) btn.dataset.busy = "";
