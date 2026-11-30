@@ -172,6 +172,15 @@
   </div>
   <section class="rounded-2xl p-6 sm:p-10 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
 
+    <!-- Keyword pages batch 1: tool-first guide header. Shown only on a
+         tool-first guide page (#/<slug> with toolFirst) — the page title
+         and intro sit above the check tool, which is already prefilled
+         to the guide's mode. Hidden everywhere else. -->
+    <div id="guide-hero" class="hidden mb-6">
+      <h2 id="guide-hero-title" class="text-2xl sm:text-3xl font-bold text-white leading-tight mb-2"></h2>
+      <p id="guide-hero-intro" class="text-base leading-relaxed" style="color: rgba(255,255,255,0.8);"></p>
+    </div>
+
     <!-- Evolve 2027: two tabs — paste a text, or check a screenshot. One
          Turnstile widget, shared by both tabs: it lives outside the
          panels so it stays visible whichever tab is open. -->
@@ -561,6 +570,14 @@
       <li><a href="#/left-on-delivered" class="text-white rizz-link-hover font-medium transition-colors">When they leave you on delivered</a></li>
       <li><a href="#/how-to-end-a-conversation" class="text-white rizz-link-hover font-medium transition-colors">How to end a conversation politely</a></li>
       <li><a href="#/double-texting" class="text-white rizz-link-hover font-medium transition-colors">Double texting — should you send it?</a></li>
+      <li><a href="#/reply-to-a-dry-text" class="text-white rizz-link-hover font-medium transition-colors">How to reply to a dry text</a></li>
+      <li><a href="#/what-does-k-mean" class="text-white rizz-link-hover font-medium transition-colors">What does 'k' mean in a text?</a></li>
+      <li><a href="#/reply-to-we-need-to-talk" class="text-white rizz-link-hover font-medium transition-colors">How to reply to 'we need to talk'</a></li>
+      <li><a href="#/ghosted-then-texts-back" class="text-white rizz-link-hover font-medium transition-colors">What to say when someone ghosts you, then texts back</a></li>
+      <li><a href="#/reply-to-i-miss-you" class="text-white rizz-link-hover font-medium transition-colors">How to reply to 'I miss you' when you don't feel the same</a></li>
+      <li><a href="#/tell-someone-you-like-them" class="text-white rizz-link-hover font-medium transition-colors">How to tell someone you like them over text</a></li>
+      <li><a href="#/reply-to-an-apology" class="text-white rizz-link-hover font-medium transition-colors">How to reply to an apology</a></li>
+      <li><a href="#/reply-to-wyd" class="text-white rizz-link-hover font-medium transition-colors">How to reply to 'wyd'</a></li>
     </ul>
   </div>
   <p>Made for better communication · <a href="https://beforeyousay.com" class="text-white rizz-link-hover font-medium transition-colors" target="_blank" rel="noopener noreferrer">beforeyousay.com</a></p>
@@ -2817,7 +2834,7 @@
   const SHARED_HIDDEN_IDS = ["tab-btn-text", "tab-btn-shot", "panel-rizz", "panel-shot", "rizz-turnstile", "empty-state", "dilemma-section", "account-section", "history-section", "drill-section", "guide-section"];
   function hideMainTool() {
     SHARED_HIDDEN_IDS.forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
-    ["shared-banner", "shared-vote", "vote-page", "pass-page"].forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
+    ["shared-banner", "shared-vote", "vote-page", "pass-page", "guide-hero"].forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
     const sentWrap = document.getElementById("rizz-sent-wrap");
     if (sentWrap) sentWrap.classList.add("hidden");
     const actions = document.getElementById("rizz-actions");
@@ -2836,7 +2853,7 @@
     if (actions) actions.classList.toggle("hidden", !hasResult);
     const empty = document.getElementById("empty-state");
     if (empty) empty.classList.toggle("hidden", hasResult || currentTab !== "text");
-    ["shared-banner", "shared-vote", "vote-page", "pass-page", "guide-section"].forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
+    ["shared-banner", "shared-vote", "vote-page", "pass-page", "guide-section", "guide-hero"].forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
     /* Drop the shared hash so a reload lands back on the tool. */
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
   }
@@ -3265,7 +3282,22 @@
     { slug: "replying-to-your-boss", title: "Replying to your boss", mode: "work", example: "Got it — I'll have the update to you by Friday morning.", tips: ["Lead with the answer, then the detail. Bosses read the first line.", "Give a time when you say you'll do something — 'soon' means nothing.", "If you can't do it, say so early and offer what you can do instead."] },
     { slug: "left-on-delivered", title: "When they leave you on delivered", mode: "dry", example: "hey, just checking you saw my last message?", tips: ["Delivered just means unread — they might be busy, not ignoring you.", "Don't send a second message to chase the first one. Wait a day.", "When you do follow up, change the subject instead of asking why they didn't reply."] },
     { slug: "how-to-end-a-conversation", title: "How to end a conversation politely", mode: "boundary", example: "I've got to run — good chatting with you, let's catch up soon!", tips: ["Give a reason, even a small one — 'I've got to run' lands better than silence.", "End on something warm so the chat doesn't feel cut off.", "If it's a group chat, a simple 'I'm out for now' is enough — no long goodbye needed."] },
-    { slug: "double-texting", title: "Double texting — should you send it?", mode: "reply", example: "haha okay that joke flopped, moving on — what are you up to later?", tips: ["One follow-up after a day is fine. Three in a row reads as anxious.", "Add something new instead of repeating the same message.", "If they read it and didn't reply, a second text won't change their mind — give it time."] }
+    { slug: "double-texting", title: "Double texting — should you send it?", mode: "reply", example: "haha okay that joke flopped, moving on — what are you up to later?", tips: ["One follow-up after a day is fine. Three in a row reads as anxious.", "Add something new instead of repeating the same message.", "If they read it and didn't reply, a second text won't change their mind — give it time."] },
+    /* Keyword pages batch 1: tool-first guides. toolFirst pages keep
+       the check tool on the page, prefilled to the guide's mode (and
+       tab), with the title + intro above the tool and the tips below
+       it. No new modes — every entry reuses an existing mode and the
+       existing verdict/replies behaviour. tab is "text" unless noted;
+       example is the text prefilled into the box (shot-tab guides
+       have no example — the user uploads a screenshot instead). */
+    { slug: "reply-to-a-dry-text", title: "How to reply to a dry text", mode: "reply", toolFirst: true, intro: "A one-word reply like 'k' or 'lol' doesn't tell you much — and replying to it is harder than it looks. Paste their dry text below and get what it probably means, plus three replies that keep the chat alive. Free, no sign-up.", example: "k", tips: ["Don't match their dryness — 'k' back just kills the chat faster.", "Reply to the last real thing they said, not the dry text itself — it gives them something new to answer.", "One question beats three statements. End your reply with something they can actually answer.", "Check the verdict before you send. If it says wait, waiting beats chasing."] },
+    { slug: "what-does-k-mean", title: "What does 'k' mean in a text?", mode: "reply", tab: "shot", toolFirst: true, intro: "'k' on its own is the most confusing text there is. It can mean 'okay', 'I'm annoyed', or 'I don't want to talk right now' — and the difference is in the rest of the chat. Screenshot the conversation below and get a read on what it actually means, plus three replies. The screenshot is read once and never stored.", example: "", tips: ["One 'k' on its own means almost nothing — the chat around it is what matters.", "Screenshot the part of the chat where the tone changed, so the check can read what happened before the 'k'.", "Don't reply 'k' back. Answer the last real thing they said instead.", "If the verdict says don't send, believe it — a cold reply to a cold text only makes it colder."] },
+    { slug: "reply-to-we-need-to-talk", title: "How to reply to 'we need to talk'", mode: "reply", toolFirst: true, intro: "'We need to talk' is four words that ruin an afternoon. Don't reply in a panic. Paste it below and get what it probably means and three calm replies — plus a verdict on whether to send now or wait.", example: "we need to talk", tips: ["Don't reply 'about what??' in a panic — it reads as anxious and starts the talk badly.", "A short, calm reply buys you time. 'Okay — when works for you?' is enough.", "Check the verdict before you send. If it says wait, wait — a few hours won't make it worse.", "You don't have to solve it over text. Getting to the actual conversation is the win."] },
+    { slug: "ghosted-then-texts-back", title: "What to say when someone ghosts you, then texts back", mode: "reply", toolFirst: true, intro: "They vanished for weeks and now they're back with a casual 'hey stranger'. You don't owe them a warm welcome — or a fight. Paste their message below and get three replies that keep your dignity intact, plus a verdict on whether to send at all.", example: "hey stranger, long time no talk", tips: ["You don't have to pretend the ghosting didn't happen — but you don't have to fight about it in the first reply either.", "A short reply with a question puts the ball back in their court.", "If the verdict says don't send, that's a real option. Silence is also an answer.", "Watch what they do after your reply, not what they promise in it."] },
+    { slug: "reply-to-i-miss-you", title: "How to reply to 'I miss you' when you don't feel the same", mode: "reply", toolFirst: true, intro: "Getting 'I miss you' from someone you don't miss back is awkward — saying it back when you don't mean it is worse. Paste their message below and get three honest replies that don't fake it, plus a verdict on what lands best.", example: "I miss you", tips: ["Don't say 'I miss you too' if you don't mean it — it restarts something you don't want.", "Warm and honest beats cold and honest. You can be kind without promising more.", "If it's an ex, keep it closed — a kind reply that doesn't reopen the door.", "Check the verdict: if it says wait, sleep on it. This one doesn't need a fast answer."] },
+    { slug: "tell-someone-you-like-them", title: "How to tell someone you like them over text", mode: "opener", toolFirst: true, intro: "Saying you like someone over text is scary because you can't take it back. Paste your draft below and get a score, a gentle roast, and three better versions — so you send the one that actually sounds like you.", example: "hey, I've been meaning to say this — I really like you and I'd love to take you out sometime", tips: ["Say it once, plainly. Hiding it behind three jokes just makes them guess.", "Name something specific about them — it proves you mean it.", "End with a real ask, not a question mark — 'coffee Saturday?' beats 'we should hang out sometime'.", "Send it when you're calm, not at 1am after rereading the chat for an hour."] },
+    { slug: "reply-to-an-apology", title: "How to reply to an apology", mode: "reply", toolFirst: true, intro: "Someone apologised and now the ball's in your court. 'It's fine' when it isn't fine just stores up the next fight. Paste their apology below and get three replies that say what you actually mean — plus a verdict on how each one lands.", example: "I'm really sorry about what I said yesterday — I didn't mean it like that", tips: ["Don't say 'it's fine' if it isn't — it teaches them the apology worked when it didn't.", "Name what you're accepting: 'thanks for saying that, I needed to hear it' lands better than 'ok'.", "You can accept the apology and still need time. Say so if that's true.", "If the verdict says don't send yet, wait — a rushed 'we're good' is hard to take back."] },
+    { slug: "reply-to-wyd", title: "How to reply to 'wyd'", mode: "reply", toolFirst: true, intro: "'wyd' is the laziest opener in texting — and 'nm, you?' is the laziest reply. Paste it below and get three replies that actually go somewhere, plus a verdict on which one to send.", example: "wyd", tips: ["'nm you' ends the chat. Answer with something real, then ask them back.", "Give them something to react to — what you're doing, watching, or listening to.", "If you want to meet up, say so. 'wyd' is usually a soft invite.", "Match their energy, then add one small thing of your own."] }
   ];
   let currentGuide = null;
   function guideBySlug(slug) {
@@ -3278,6 +3310,10 @@
     return guideBySlug(m[1]);
   }
   function renderGuide(g) {
+    /* Keyword pages batch 1: tool-first guides keep the check tool on
+       the page instead of hiding it (see renderToolFirstGuide). The
+       old guides below are byte-untouched. */
+    if (g.toolFirst) { renderToolFirstGuide(g); return; }
     hideMainTool();
     currentGuide = g;
     const titleEl = document.getElementById("guide-title");
@@ -3294,11 +3330,91 @@
     const section = document.getElementById("guide-section");
     if (section) section.classList.remove("hidden");
   }
+  /* Tool-first guide page: the tool stays visible above the fold,
+     prefilled to the guide's mode and tab, with the guide title +
+     intro above it and the tips below it. Unlike showMainTool, this
+     does NOT clear the #/<slug> hash — the page is the destination,
+     not a detour. No network calls: everything here is local. */
+  function renderToolFirstGuide(g) {
+    currentGuide = g;
+    /* Unhide the tool (same element list showMainTool uses) and hide
+       the shared pages, without touching history. */
+    SHARED_HIDDEN_IDS.forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.remove("hidden"); });
+    ["shared-banner", "shared-vote", "vote-page", "pass-page"].forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
+    /* Right mode, right tab, example in the box (text tab only —
+       shot-tab guides have no example; the user uploads a
+       screenshot instead). setMode also swaps the hero to the
+       mode's hero, which is the right headline for the tool. The
+       screenshot tab keeps its own mode (shotMode) — setMode does
+       not touch it, so sync it too, or the shot check would run
+       in the wrong mode with the wrong pill highlighted. */
+    setMode(g.mode);
+    if ((g.tab || "text") === "shot") setShotMode(g.mode);
+    switchCheckTab(g.tab || "text");
+    if ((g.tab || "text") === "text" && g.example) {
+      const textEl = document.getElementById("rizz-text");
+      if (textEl) {
+        textEl.value = g.example;
+        updateCharCounter("rizz-text", "rizz-text-char-count");
+        updateRizzCheckButton();
+      }
+    }
+    /* Results area follows the same rule as showMainTool: show it
+       only if a previous check is loaded. */
+    const hasResult = !!getCurrentHistoryItem();
+    const resultsEl = document.getElementById("rizz-results");
+    if (resultsEl) resultsEl.classList.toggle("hidden", !hasResult);
+    const sentWrap = document.getElementById("rizz-sent-wrap");
+    if (sentWrap) sentWrap.classList.toggle("hidden", !hasResult);
+    const actions = document.getElementById("rizz-actions");
+    if (actions) actions.classList.toggle("hidden", !hasResult);
+    const empty = document.getElementById("empty-state");
+    if (empty) empty.classList.toggle("hidden", hasResult || currentTab !== "text");
+    /* Title + intro above the tool. */
+    const heroTitle = document.getElementById("guide-hero-title");
+    if (heroTitle) heroTitle.textContent = g.title;
+    const heroIntro = document.getElementById("guide-hero-intro");
+    if (heroIntro) heroIntro.textContent = g.intro || "";
+    const hero = document.getElementById("guide-hero");
+    if (hero) hero.classList.remove("hidden");
+    /* Tips below the tool. The section title is generic here because
+       the real title already sits above the tool. */
+    const titleEl = document.getElementById("guide-title");
+    if (titleEl) titleEl.textContent = "Tips for this one";
+    const tipsEl = document.getElementById("guide-tips");
+    if (tipsEl) {
+      tipsEl.innerHTML = "";
+      g.tips.forEach(function (t) {
+        const li = document.createElement("li");
+        li.textContent = t;
+        tipsEl.appendChild(li);
+      });
+    }
+    const btn = document.getElementById("guide-try-btn");
+    if (btn) btn.textContent = (g.tab === "shot") ? "Check a screenshot like this" : "Check a text like this";
+    const section = document.getElementById("guide-section");
+    if (section) section.classList.remove("hidden");
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+  }
   function wireGuide() {
     const btn = document.getElementById("guide-try-btn");
     if (!btn) return;
     btn.addEventListener("click", function () {
       if (!currentGuide) return;
+      /* Tool-first guide: the tool is already on the page, prefilled
+         to the right mode and tab — just scroll to it and focus the
+         input (textarea, or the screenshot dropzone). */
+      if (currentGuide.toolFirst) {
+        try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        if ((currentGuide.tab || "text") === "shot") {
+          const dz = document.getElementById("shot-dropzone");
+          if (dz) dz.focus();
+        } else {
+          const textEl = document.getElementById("rizz-text");
+          if (textEl) textEl.focus();
+        }
+        return;
+      }
       showMainTool();
       setMode(currentGuide.mode);
       switchCheckTab("text");
