@@ -38,11 +38,14 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="/tailwind.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; }
     .rizz-body { background: linear-gradient(180deg, #160a2e 0%, #1e0b3d 45%, #12081f 100%); }
-    .rizz-hero-word { background: linear-gradient(90deg, #d4ff3f, #ff2e88); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    /* TicketEx redesign (1 Dec 2026): the hero word in italic serif
+       with a lime-to-lavender gradient, like TicketEx's gradient
+       serif headline line. Instrument Serif loads with Inter above. */
+    .rizz-hero-word { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; background: linear-gradient(90deg, #d4ff3f, #c9b8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .rizz-score-ring { background: conic-gradient(#d4ff3f calc(var(--score, 0) * 1%), rgba(255,255,255,0.12) 0); }
     .copy-btn { transition: all 0.2s; }
     @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
@@ -78,6 +81,41 @@
     .verdict-dont { background: #ef4444; color: #ffffff; }
     .outcome-btn { padding: 0.5rem 0.9rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .outcome-btn.active { background: #d4ff3f; color: #160a2e; border-color: #d4ff3f; }
+    /* TicketEx redesign (1 Dec 2026): tiny uppercase lime eyebrows
+       above section headings — the category label, then a
+       sentence-case heading below it. */
+    .rizz-eyebrow { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.18em; color: #d4ff3f; margin-bottom: 0.25rem; }
+    /* TicketEx redesign: flat pill buttons (radius 999px), no
+       shadows. ID selectors beat the Tailwind rounded-* classes, so
+       no class edits are needed on the buttons themselves. */
+    #rizz-check-btn, #shot-check-btn, #install-btn, #install-dismiss-btn, #ios-install-close-btn, #auth-open-btn, #auth-signout-btn, #auth-magic-btn, #auth-google-btn, #shared-try-btn, #vote-page-try-btn, #pass-page-try-btn, #pass-claim-btn, #guide-try-btn, #person-save-btn, #person-cancel-edit-btn, #drill-next-btn, #export-data-btn, #delete-everything-btn, #delete-account-btn, #delete-everything-yes-btn, #delete-everything-no-btn, #delete-confirm-btn, #delete-cancel-btn, #plan-pass-btn, #shot-remove-btn, #people-manage-btn, #clear-history-btn, #rizz-copy-all-btn, #rizz-save-image-btn, #rizz-share-link-btn, .tab-btn { border-radius: 9999px; }
+    /* TicketEx redesign: wider section rhythm — one idea per section
+       with big gaps (~80px mobile, ~120px desktop). Custom CSS, not
+       Tailwind classes, because tailwind.css is compiled and only
+       holds classes already in use. */
+    main.py-8 { padding-top: 2.5rem; padding-bottom: 4rem; }
+    main.space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 3rem; }
+    section.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+    section.rounded-2xl { padding: 2rem; }
+    @media (min-width: 640px) {
+      main.sm\:py-12 { padding-top: 4rem; padding-bottom: 4rem; }
+      main.space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 4rem; }
+      section.sm\:p-8 { padding: 2.5rem; }
+    }
+    /* TicketEx redesign: "Say" mascot, fixed bottom-right like
+       TicketEx's Tixie. Positioned by this rule; JS sets display. */
+    #say-mascot { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 60; flex-direction: column; align-items: flex-end; gap: 6px; }
+    /* Result screens premium (1 Dec 2026): floating collectible
+       cards, TicketEx-style — soft elevation + thin light border,
+       tall vertical rhythm, lime the only accent. The elevation is
+       a static shadow, never hover-only, so it reads on phones too.
+       The hero card gets a very subtle static tilt via perspective
+       on #rizz-results; reduced-motion users get it flat. */
+    .rizz-result-card { border-radius: 1.5rem; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.07); }
+    #rizz-results { perspective: 1200px; }
+    .rizz-hero-card { transform: rotateX(1.5deg); transform-origin: top center; border-top: 1px solid rgba(212,255,63,0.45); }
+    .rizz-result-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.18em; margin-bottom: 0.5rem; }
+    @media (prefers-reduced-motion: reduce) { .rizz-hero-card { transform: none; } }
   </style>
 </head>
 <body class="min-h-screen rizz-body text-white">
@@ -219,6 +257,7 @@
         <button id="people-manage-btn" type="button" class="px-3 py-2.5 rounded-xl border text-xs font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">People</button>
       </div>
       <div id="people-panel" class="hidden mb-4 p-4 rounded-2xl border" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.1)">
+        <p class="rizz-eyebrow">Profiles</p>
         <p class="text-sm font-bold text-white mb-1">Your people</p>
         <p class="text-xs mb-3" style="color: rgba(255,255,255,0.6);">Profiles sync to your account when you're signed in. Delete everything removes them from the cloud too.</p>
         <div class="space-y-3 mb-3">
@@ -269,6 +308,7 @@
             <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
             <span id="rizz-loading-text">Checking your rizz...</span>
           </span>
+          <span aria-hidden="true">→</span>
         </button>
         <p id="rizz-status" class="text-sm" style="color: rgba(255,255,255,0.6);" role="status"></p>
       </div>
@@ -306,6 +346,7 @@
         <span id="shot-error-msg" class="hidden text-sm font-medium border px-4 py-2 rounded-xl" style="color: #fca5a5; background: rgba(239,68,68,0.1); border-color: rgba(248,113,113,0.3)"></span>
         <button id="shot-check-btn" type="button" class="w-full font-bold py-4 px-8 rounded-2xl text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" style="background: #d4ff3f; color: #160a2e;" disabled>
           <span id="shot-btn-text">Add a screenshot first</span>
+          <span aria-hidden="true">→</span>
         </button>
         <p id="shot-status" class="text-sm" style="color: rgba(255,255,255,0.6);" role="status"></p>
       </div>
@@ -316,11 +357,12 @@
 
       <!-- Rizz results -->
       <div id="rizz-results" class="hidden space-y-5 fade-in">
-        <div class="p-6 rounded-2xl border text-center" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.1)">
+        <div class="rizz-result-card rizz-hero-card p-6 rounded-2xl border text-center" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.1)">
+          <p class="rizz-eyebrow">Your result</p>
           <p id="rizz-verdict" class="verdict-badge verdict-tweak mb-4">—</p>
-          <div class="rizz-score-ring mx-auto rounded-full" id="rizz-score-ring" style="--score: 0; width: 9rem; height: 9rem;padding: 0.5rem">
+          <div class="rizz-score-ring mx-auto rounded-full" id="rizz-score-ring" style="--score: 0; width: 10rem; height: 10rem;padding: 0.5rem">
             <div class="w-full rounded-full flex flex-col items-center justify-center" style="background: #1e0b3d;height: 100%">
-              <span id="rizz-score" class="font-bold text-white leading-none" style="font-size: 2rem;">0</span>
+              <span id="rizz-score" class="font-bold text-white leading-none" style="font-size: 2.25rem;">0</span>
               <span class="text-xs font-bold uppercase tracking-wider" style="color: rgba(255,255,255,0.6);">/ 100</span>
             </div>
           </div>
@@ -328,35 +370,35 @@
           <p id="rizz-lands" class="mt-3 text-sm leading-relaxed" style="color: rgba(255,255,255,0.8);"></p>
           <p id="rizz-dont-send" class="hidden mt-2 text-sm font-bold leading-relaxed px-4 py-2 rounded-xl" style="color: #fecaca; background: rgba(239,68,68,0.15);"></p>
         </div>
-        <div class="p-5 rounded-2xl border" style="background: rgba(255,46,136,0.12);border-color: rgba(255,255,255,0.1)">
-          <p id="rizz-roast-heading" class="text-xs font-bold uppercase tracking-wider mb-2" style="color: #ff7ab8;">The roast</p>
+        <div class="rizz-result-card p-5 rounded-2xl border" style="background: rgba(255,46,136,0.12);border-color: rgba(255,255,255,0.1)">
+          <p id="rizz-roast-heading" class="rizz-result-label" style="color: #ff7ab8;">The roast</p>
           <p id="rizz-roast" class="text-white leading-relaxed"></p>
         </div>
-        <div class="p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-          <p class="text-xs font-bold uppercase tracking-wider mb-2" style="color: rgba(255,255,255,0.6);">What it actually signals</p>
+        <div class="rizz-result-card p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
+          <p class="rizz-result-label" style="color: rgba(255,255,255,0.6);">What it actually signals</p>
           <p id="rizz-signal" class="text-white leading-relaxed"></p>
         </div>
-        <div class="p-5 rounded-2xl border" style="background: rgba(212,255,63,0.1);border-color: rgba(255,255,255,0.1)">
-          <p class="text-xs font-bold uppercase tracking-wider mb-2" style="color: #d4ff3f;">Next time</p>
+        <div class="rizz-result-card p-5 rounded-2xl border" style="background: rgba(212,255,63,0.1);border-color: rgba(255,255,255,0.1)">
+          <p class="rizz-result-label" style="color: #d4ff3f;">Next time</p>
           <p id="rizz-tip" class="text-white leading-relaxed"></p>
         </div>
         <div>
-          <p id="rizz-reply-label-1" class="text-xs font-bold uppercase tracking-wider mb-2" style="color: rgba(255,255,255,0.6);">Smooth</p>
-          <div class="relative p-5 rounded-2xl" style="background: #d4ff3f; color: #160a2e;">
+          <p id="rizz-reply-label-1" class="rizz-result-label" style="color: rgba(255,255,255,0.6);">Smooth</p>
+          <div class="rizz-result-card relative p-5 rounded-2xl" style="background: #d4ff3f; color: #160a2e;">
             <p id="rizz-reply-smooth" class="whitespace-pre-wrap leading-relaxed text-base pr-16 font-medium"></p>
             <button onclick="copyText('rizz-reply-smooth', this)" class="copy-btn absolute top-3 right-3 text-xs font-bold px-3 py-2.5 rounded-lg" style="background: rgba(22,10,46,0.15); color: #160a2e;">Copy</button>
           </div>
         </div>
         <div>
-          <p id="rizz-reply-label-2" class="text-xs font-bold uppercase tracking-wider mb-2" style="color: rgba(255,255,255,0.6);">Funny</p>
-          <div class="relative p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
+          <p id="rizz-reply-label-2" class="rizz-result-label" style="color: rgba(255,255,255,0.6);">Funny</p>
+          <div class="rizz-result-card relative p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
             <p id="rizz-reply-funny" class="whitespace-pre-wrap leading-relaxed text-base pr-16 text-white"></p>
             <button onclick="copyText('rizz-reply-funny', this)" class="copy-btn absolute top-3 right-3 rizz-ghost text-white text-xs font-bold px-3 py-2.5 rounded-lg">Copy</button>
           </div>
         </div>
         <div>
-          <p id="rizz-reply-label-3" class="text-xs font-bold uppercase tracking-wider mb-2" style="color: rgba(255,255,255,0.6);">Chill</p>
-          <div class="relative p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
+          <p id="rizz-reply-label-3" class="rizz-result-label" style="color: rgba(255,255,255,0.6);">Chill</p>
+          <div class="rizz-result-card relative p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
             <p id="rizz-reply-chill" class="whitespace-pre-wrap leading-relaxed text-base pr-16 text-white"></p>
             <button onclick="copyText('rizz-reply-chill', this)" class="copy-btn absolute top-3 right-3 rizz-ghost text-white text-xs font-bold px-3 py-2.5 rounded-lg">Copy</button>
           </div>
@@ -441,6 +483,7 @@
 
   <!-- Daily Dilemma: one practice scenario a day. -->
   <section id="dilemma-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
+    <p class="rizz-eyebrow">Daily practice</p>
     <h3 class="text-lg font-bold text-white mb-1">Today's dilemma</h3>
     <p id="dilemma-number" class="text-xs font-bold uppercase tracking-wider mb-2" style="color: #d4ff3f;"></p>
     <p id="dilemma-scenario" class="text-white leading-relaxed mb-4"></p>
@@ -455,6 +498,7 @@
 
   <!-- Quick drill: one practice question at a time, no AI, no waiting. -->
   <section id="drill-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
+    <p class="rizz-eyebrow">Warm up</p>
     <h3 class="text-lg font-bold text-white mb-1">Quick drill</h3>
     <p class="text-sm mb-4" style="color: rgba(255,255,255,0.7);">One situation a day — pick the reply you would send. Free, instant, no AI.</p>
     <p id="drill-situation" class="text-white leading-relaxed mb-4"></p>
@@ -484,7 +528,7 @@
     <p id="auth-status" class="text-sm mb-4" style="color: rgba(255,255,255,0.6);">Loading sign-in…</p>
     <div id="auth-form" class="flex flex-col sm:flex-row gap-2">
       <input id="auth-email" type="email" placeholder="you@example.com" autocomplete="email" class="flex-1 p-3 rounded-xl border rizz-input focus:outline-none text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)">
-      <button id="auth-magic-btn" class="px-4 py-3 rounded-xl text-sm font-bold shadow" style="background: #d4ff3f; color: #160a2e;">Email me a sign-in link</button>
+      <button id="auth-magic-btn" class="px-4 py-3 rounded-xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Email me a sign-in link</button>
       <button id="auth-google-btn" class="px-4 py-3 rounded-xl rizz-ghost border text-sm font-bold text-white" style="border-color: rgba(255,255,255,0.2)">Sign in with Google</button>
     </div>
     <p class="text-xs mt-3" style="color: rgba(255,255,255,0.5);">We only use your email to sign you in. No password is stored here.</p>
@@ -511,7 +555,7 @@
         <div id="delete-everything-confirm" class="hidden mt-3 p-4 rounded-2xl border" style="background: rgba(239,68,68,0.1); border-color: rgba(248,113,113,0.3)">
           <p class="text-sm font-bold mb-3" style="color: #fecaca">Delete your people, history and streak from this device?</p>
           <div class="flex gap-2">
-            <button id="delete-everything-yes-btn" class="flex-1 px-4 py-3 rounded-xl bg-red-600 text-white text-sm font-bold shadow">Yes, delete everything</button>
+            <button id="delete-everything-yes-btn" class="flex-1 px-4 py-3 rounded-xl bg-red-600 text-white text-sm font-bold">Yes, delete everything</button>
             <button id="delete-everything-no-btn" class="px-4 py-3 rounded-xl border text-sm font-bold" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.8)">Keep it</button>
           </div>
         </div>
@@ -528,7 +572,7 @@
         <p class="text-sm mb-3" style="color: rgba(254,202,202,0.8)">Type <span class="font-bold">DELETE</span> below, then confirm. Your rizz check history will be deleted from the cloud and this device, and your sign-in account will be removed.</p>
         <input id="delete-confirm-input" type="text" maxlength="10" placeholder="Type DELETE" autocomplete="off" class="w-full p-3 rounded-xl border focus:border-red-400 focus:outline-none text-sm text-white rizz-input" style="background: rgba(0,0,0,0.3);border-color: rgba(248,113,113,0.4)">
         <div class="flex flex-col sm:flex-row gap-2 mt-3">
-          <button id="delete-confirm-btn" class="flex-1 px-4 py-3 rounded-xl bg-red-600 text-white text-sm font-bold shadow">Yes, delete everything</button>
+          <button id="delete-confirm-btn" class="flex-1 px-4 py-3 rounded-xl bg-red-600 text-white text-sm font-bold">Yes, delete everything</button>
           <button id="delete-cancel-btn" class="px-4 py-3 rounded-xl border text-sm font-bold" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.8)">Keep my account</button>
         </div>
       </div>
@@ -538,6 +582,7 @@
 
   <section id="history-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
     <div class="flex items-center justify-between mb-2">
+      <p class="rizz-eyebrow">Past checks</p>
       <h3 class="text-lg font-bold text-white">Your history</h3>
       <button id="clear-history-btn" class="px-3 py-2.5 rounded-xl border text-xs font-bold hover:border-red-400 rizz-muted-danger" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Clear all</button>
     </div>
@@ -572,11 +617,12 @@
 
 </main>
 
-<footer class="text-center text-sm py-10 mt-4" style="color: rgba(255,255,255,0.6);">
+<footer class="text-center text-sm py-10 mt-4" style="color: rgba(255,255,255,0.6); padding-bottom: 96px;">
   <p class="mb-2">Made for fun — roasts are light-hearted, never mean. Don't send anything you'd regret.</p>
   <p class="mb-2">AI helps you find the words. You send them.</p>
   <p class="mb-2">Questions? <a href="mailto:hello@beforeyousay.com" class="text-white rizz-link-hover font-medium transition-colors">hello@beforeyousay.com</a></p>
   <div id="guides" class="mb-2">
+    <p class="rizz-eyebrow">Common situations</p>
     <p class="mb-2 font-bold text-white">Guides</p>
     <ul id="guides-index" style="display: flex;flex-direction: column;gap: 0.25rem;">
       <li><a href="#/left-on-read" class="text-white rizz-link-hover font-medium transition-colors">Left on read</a></li>
@@ -611,6 +657,22 @@
   </div>
   <p>Made for better communication · <a href="https://beforeyousay.com" class="text-white rizz-link-hover font-medium transition-colors" target="_blank" rel="noopener noreferrer">beforeyousay.com</a></p>
 </footer>
+<!-- TicketEx redesign (1 Dec 2026): "Say", the coach mascot — a small
+     lime blob, fixed bottom-right like TicketEx's Tixie. Visual only:
+     tapping it shows a greeting line; it opens no chat or panel.
+     Rename it by changing the "Say" label below. Hidden until JS
+     shows it (display set inline), so a script failure leaves the
+     page unchanged. -->
+<div id="say-mascot" style="display: none;">
+  <div id="say-bubble" class="hidden rounded-2xl p-3 text-sm font-medium leading-snug" style="background: #d4ff3f; color: #160a2e; max-width: 220px;">Hey, I'm Say — your texting coach. Paste a DM and I'll check it before you send it.</div>
+  <div style="display: flex; align-items: center; gap: 6px;">
+    <span class="px-3 py-1.5 rounded-full text-xs font-bold" style="background: #d4ff3f; color: #160a2e;">Say</span>
+    <button id="say-mascot-btn" type="button" aria-label="Say, your texting coach" aria-expanded="false" style="width: 48px; height: 48px; border-radius: 9999px; border: 0; padding: 0; cursor: pointer; background: transparent; line-height: 0;">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M24 3C35 3 45 12 45 24c0 12-9 21-21 21S3 36 3 24C3 12 13 3 24 3Z" fill="#d4ff3f"/><circle cx="18" cy="22" r="3.2" fill="#160a2e"/><circle cx="30" cy="22" r="3.2" fill="#160a2e"/><path d="M18 30q6 5 12 0" stroke="#160a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <button id="say-mascot-dismiss" type="button" aria-label="Hide Say" style="width: 24px; height: 24px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.4); color: #fff; font-size: 13px; font-weight: 700; line-height: 1; cursor: pointer;">×</button>
+  </div>
+</div>
 <!-- BeforeYouSay config — Supabase (Sydney project beforeyousay-au) and the
      backend URL. The anon key below is safe to be public; the service-role
      key must never appear here. -->
@@ -2022,19 +2084,38 @@
     bg.addColorStop(1, "#12081f");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
-    /* Five-changes-v2: the card leads with the verdict, then the
-       three replies, then beforeyousay.com. No roast — and the big
-       number is no longer the whole image; the score is a small
-       line under the verdict. */
-    /* UI batch 1: punchier, more branded card — a big BEFOREYOUSAY
-       wordmark up top, and the verdict shrinks to fit one line
-       instead of running off the edge on long verdicts. */
+    /* Result screens premium (1 Dec 2026): the share card is now a
+       tall story-style card — a floating panel on the dark
+       gradient, verdict + a drawn score ring up top, one best
+       reply, wordmark and site line. Same 900x1125 canvas, same
+       download behaviour, same data. The wordmark size (44px),
+       the verdict shrink-to-fit (84px start, 48px floor) and the
+       footer line are unchanged from before. */
     ctx.textAlign = "center";
     ctx.fillStyle = "#d4ff3f";
     ctx.font = "bold 44px Inter, sans-serif";
     ctx.fillText("BEFOREYOUSAY", W / 2, 84);
     ctx.fillStyle = "rgba(212,255,63,0.5)";
     ctx.fillRect(W / 2 - 60, 108, 120, 4);
+    /* Floating panel: soft dark card on the gradient, like the
+       on-screen result cards. roundRect is in every modern
+       browser; the fallback is a plain rect fill. */
+    const PX = 60, PY = 140, PW = 780, PH = 820, PR = 36;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(PX, PY, PW, PH, PR);
+      ctx.fillStyle = "rgba(0,0,0,0.32)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "rgba(0,0,0,0.32)";
+      ctx.fillRect(PX, PY, PW, PH);
+    }
+    ctx.fillStyle = "#d4ff3f";
+    ctx.font = "bold 28px Inter, sans-serif";
+    ctx.fillText("YOUR RESULT", W / 2, 200);
     ctx.fillStyle = "#d4ff3f";
     let vFont = 84;
     const verdictText = "Verdict: " + (VERDICT_LABELS[data.verdict] || "");
@@ -2044,30 +2125,45 @@
       if (vWidth > W - 80) vFont = Math.max(48, Math.floor(vFont * (W - 80) / vWidth));
       ctx.font = "bold " + vFont + "px Inter, sans-serif";
     }
-    ctx.fillText(verdictText, W / 2, 200);
-    const scoreText = (typeof data.score === "number" ? Math.round(data.score) : 0) + "/100" + (data.label ? " · " + data.label : "");
+    ctx.fillText(verdictText, W / 2, 292);
+    /* Score ring: grey track + lime arc for the score, big number
+       and label sitting inside it. */
+    const score = typeof data.score === "number" ? Math.max(0, Math.min(100, Math.round(data.score))) : 0;
+    const RX = W / 2, RY = 440, RR = 92;
+    ctx.beginPath();
+    ctx.arc(RX, RY, RR, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255,255,255,0.15)";
+    ctx.lineWidth = 16;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(RX, RY, RR, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * score) / 100);
+    ctx.strokeStyle = "#d4ff3f";
+    ctx.lineWidth = 16;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 64px Inter, sans-serif";
+    ctx.fillText(String(score), RX, 452);
     ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "bold 36px Inter, sans-serif";
-    ctx.fillText(scoreText, W / 2, 250);
+    ctx.font = "bold 30px Inter, sans-serif";
+    ctx.fillText("/100" + (data.label ? " · " + data.label : ""), RX, 498);
+    /* One best reply: the smooth reply (or the first reply),
+       labelled with its style — the card reads at a glance. */
     const rLabels = replyLabelsFor(data.mode);
     const replies = Array.isArray(data.replies) ? data.replies : [];
     const smooth = replies.find(function (r) { return r && r.style === "smooth"; });
-    const funny = replies.find(function (r) { return r && r.style === "funny"; });
-    const chill = replies.find(function (r) { return r && r.style === "chill"; });
-    const ordered = [smooth || replies[0], funny || replies[1], chill || replies[2]];
+    const best = smooth || replies[0] || null;
+    const styleIdx = { smooth: 0, funny: 1, chill: 2 };
+    const bi = best && styleIdx[best.style] !== undefined ? styleIdx[best.style] : 0;
+    const bestLabel = (rLabels[bi] || "").toUpperCase();
     ctx.textAlign = "left";
-    let y = 360;
-    ordered.forEach(function (r, i) {
-      ctx.fillStyle = "#d4ff3f";
-      ctx.font = "bold 30px Inter, sans-serif";
-      ctx.fillText((rLabels[i] || "").toUpperCase(), 80, y);
-      y += 48;
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "32px Inter, sans-serif";
-      const lines = wrapCardText(ctx, (r && r.text) || "", W - 160);
-      lines.slice(0, 3).forEach(function (line) { ctx.fillText(line, 80, y); y += 46; });
-      y += 32;
-    });
+    ctx.fillStyle = "#d4ff3f";
+    ctx.font = "bold 28px Inter, sans-serif";
+    ctx.fillText("BEST REPLY" + (bestLabel ? " · " + bestLabel : ""), 110, 600);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "34px Inter, sans-serif";
+    const bestLines = wrapCardText(ctx, (best && best.text) || "", W - 220);
+    let y = 648;
+    bestLines.slice(0, 4).forEach(function (line) { ctx.fillText(line, 110, y); y += 48; });
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(255,255,255,0.6)";
     ctx.font = "bold 34px Inter, sans-serif";
@@ -3810,6 +3906,27 @@
   checkSharedResult();
 
   document.getElementById('empty-state').classList.remove('hidden');
+</script>
+<script>
+  /* TicketEx redesign (1 Dec 2026): "Say" mascot — visual only. */
+  (function () {
+    var KEY = "beforeyousay.say-dismissed.v1";
+    var mascot = document.getElementById("say-mascot");
+    if (!mascot) return;
+    var btn = document.getElementById("say-mascot-btn");
+    var bubble = document.getElementById("say-bubble");
+    var dismiss = document.getElementById("say-mascot-dismiss");
+    function wasDismissed() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+    if (!wasDismissed()) mascot.style.display = "flex";
+    if (btn && bubble) btn.addEventListener("click", function () {
+      var nowHidden = bubble.classList.toggle("hidden");
+      btn.setAttribute("aria-expanded", String(!nowHidden));
+    });
+    if (dismiss) dismiss.addEventListener("click", function () {
+      mascot.style.display = "none";
+      try { localStorage.setItem(KEY, "1"); } catch (e) { /* storage unavailable */ }
+    });
+  })();
 </script>
 
 </body>
