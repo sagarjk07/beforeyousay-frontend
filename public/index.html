@@ -88,7 +88,7 @@
     /* TicketEx redesign: flat pill buttons (radius 999px), no
        shadows. ID selectors beat the Tailwind rounded-* classes, so
        no class edits are needed on the buttons themselves. */
-    #rizz-check-btn, #shot-check-btn, #install-btn, #install-dismiss-btn, #ios-install-close-btn, #auth-open-btn, #auth-signout-btn, #auth-magic-btn, #auth-google-btn, #shared-try-btn, #vote-page-try-btn, #pass-page-try-btn, #pass-claim-btn, #guide-try-btn, #person-save-btn, #person-cancel-edit-btn, #drill-next-btn, #export-data-btn, #delete-everything-btn, #delete-account-btn, #delete-everything-yes-btn, #delete-everything-no-btn, #delete-confirm-btn, #delete-cancel-btn, #plan-pass-btn, #shot-remove-btn, #people-manage-btn, #clear-history-btn, #rizz-copy-all-btn, #rizz-save-image-btn, #rizz-share-link-btn, .tab-btn { border-radius: 9999px; }
+    #rizz-check-btn, #shot-check-btn, #install-btn, #install-dismiss-btn, #ios-install-close-btn, #auth-open-btn, #auth-signout-btn, #auth-magic-btn, #auth-google-btn, #shared-try-btn, #vote-page-try-btn, #pass-page-try-btn, #pass-claim-btn, #guide-try-btn, #person-save-btn, #person-cancel-edit-btn, #drill-next-btn, #export-data-btn, #delete-everything-btn, #delete-account-btn, #delete-everything-yes-btn, #delete-everything-no-btn, #delete-confirm-btn, #delete-cancel-btn, #plan-pass-btn, #shot-remove-btn, #people-manage-btn, #clear-history-btn, #rizz-copy-all-btn, #rizz-save-image-btn, #rizz-before-after-btn, #rizz-share-link-btn, .tab-btn { border-radius: 9999px; }
     /* TicketEx redesign: wider section rhythm — one idea per section
        with big gaps (~80px mobile, ~120px desktop). Custom CSS, not
        Tailwind classes, because tailwind.css is compiled and only
@@ -105,17 +105,37 @@
     /* TicketEx redesign: "Say" mascot, fixed bottom-right like
        TicketEx's Tixie. Positioned by this rule; JS sets display. */
     #say-mascot { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 60; flex-direction: column; align-items: flex-end; gap: 6px; }
-    /* Result screens premium (1 Dec 2026): floating collectible
-       cards, TicketEx-style — soft elevation + thin light border,
-       tall vertical rhythm, lime the only accent. The elevation is
-       a static shadow, never hover-only, so it reads on phones too.
-       The hero card gets a very subtle static tilt via perspective
-       on #rizz-results; reduced-motion users get it flat. */
+    /* Card system (1 Dec 2026): floating result screen, TicketEx-style
+       — soft elevation + thin light border, tall vertical rhythm,
+       lime the only accent on the page itself. The elevation is a
+       static shadow, never hover-only, so it reads on phones too.
+       The hero card floats with a 2deg tilt, lifts + flattens on
+       desktop hover, and the whole results block plays a soft
+       entrance (scale + fade + slight bounce) the first time it
+       appears; a blurred glow wash sits behind the hero card so it
+       reads as the hero element. Reduced-motion users get it all
+       flat and still. */
     .rizz-result-card { border-radius: 1.5rem; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.07); }
-    #rizz-results { perspective: 1200px; }
-    .rizz-hero-card { transform: rotateX(1.5deg); transform-origin: top center; border-top: 1px solid rgba(212,255,63,0.45); }
+    #rizz-results { perspective: 1200px; position: relative; }
+    .rizz-hero-card { position: relative; z-index: 1; transform: rotateX(2deg) rotateZ(-2deg); transform-origin: top center; border-top: 1px solid rgba(212,255,63,0.45); box-shadow: 0 24px 55px rgba(0,0,0,0.55), 0 0 45px rgba(212,255,63,0.12), inset 0 1px 0 rgba(255,255,255,0.07); }
+    @media (hover: hover) and (pointer: fine) {
+      .rizz-hero-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+      .rizz-hero-card:hover { transform: rotateX(0.5deg) rotateZ(-0.5deg) translateY(-6px); box-shadow: 0 30px 65px rgba(0,0,0,0.6), 0 0 55px rgba(212,255,63,0.18), inset 0 1px 0 rgba(255,255,255,0.07); }
+    }
+    .rizz-results-backdrop { position: absolute; top: -30px; left: -20px; right: -20px; height: 540px; background: radial-gradient(60% 60% at 50% 0%, rgba(212,255,63,0.16), transparent 70%), radial-gradient(50% 50% at 85% 30%, rgba(168,85,247,0.14), transparent 70%); filter: blur(18px); pointer-events: none; z-index: 0; }
+    @keyframes cardEnter { 0% { opacity: 0; transform: translateY(14px) scale(0.96); } 60% { opacity: 1; transform: translateY(-2px) scale(1.01); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .rizz-results-enter { animation: cardEnter 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
     .rizz-result-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.18em; margin-bottom: 0.5rem; }
-    @media (prefers-reduced-motion: reduce) { .rizz-hero-card { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .rizz-hero-card { transform: none; } .rizz-results-enter { animation: none; } .history-mini-card { transform: none; } }
+    /* Card system: history as a horizontal row of small floating
+       mini cards (TicketEx destination-card style) — same soft
+       floating treatment, tap one to reopen the full result. */
+    .history-row { display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    .history-mini-card { flex: 0 0 250px; scroll-snap-align: start; border-radius: 1.25rem; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); box-shadow: 0 14px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06); transform: perspective(700px) rotateX(1deg); padding: 1rem; color: #fff; }
+    @media (hover: hover) and (pointer: fine) {
+      .history-mini-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+      .history-mini-card:hover { transform: perspective(700px) rotateX(0deg) translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06); }
+    }
   </style>
 </head>
 <body class="min-h-screen rizz-body text-white">
@@ -357,6 +377,7 @@
 
       <!-- Rizz results -->
       <div id="rizz-results" class="hidden space-y-5 fade-in">
+        <div class="rizz-results-backdrop" aria-hidden="true"></div>
         <div class="rizz-result-card rizz-hero-card p-6 rounded-2xl border text-center" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.1)">
           <p class="rizz-eyebrow">Your result</p>
           <p id="rizz-verdict" class="verdict-badge verdict-tweak mb-4">—</p>
@@ -422,9 +443,11 @@
         <div id="rizz-actions" class="flex flex-col sm:flex-row gap-3 pt-2">
           <button id="rizz-copy-result-btn" type="button" class="flex-1 font-bold py-4 px-6 rounded-2xl transition-all duration-200" style="background: #d4ff3f; color: #160a2e;">Copy result for TikTok</button>
           <button id="rizz-save-image-btn" type="button" class="flex-1 py-4 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Save as image</button>
+          <button id="rizz-before-after-btn" type="button" class="flex-1 py-4 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Before / After</button>
           <button id="rizz-share-link-btn" type="button" class="flex-1 py-4 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Share this result</button>
           <button id="rizz-new-check" type="button" class="flex-1 py-4 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Check another DM</button>
         </div>
+        <p class="text-sm text-center"><button id="rizz-copy-link-btn" type="button" class="font-bold underline" style="color: rgba(255,255,255,0.7);">Copy result link</button></p>
         <p id="rizz-share-link-status" class="text-sm text-center" style="color: rgba(255,255,255,0.6);" role="status"></p>
         <!-- Share a vote: turn this result into a link anyone can vote on. -->
         <div id="vote-create-block" class="pt-2 space-y-3">
@@ -590,7 +613,7 @@
     <p id="sync-status" class="text-sm mb-4" style="color: rgba(255,255,255,0.6);" role="status"></p>
     <p id="history-empty" class="text-sm" style="color: rgba(255,255,255,0.6);">No history yet. Your next rizz check will appear here.</p>
     <div id="history-filters" class="flex flex-wrap gap-2 mb-4"></div>
-    <div id="history-list" class="space-y-3"></div>
+    <div id="history-list" class="history-row"></div>
   </section>
 
   <!-- How it works -->
@@ -1236,17 +1259,21 @@
       const best = rizzBestReply(it);
       const label = rizzLabel || "Past check"; /* Pivot 3: old items render generically, with no lane or mode wording */
       const summary = rizzSummary || ((it.input || "").slice(0, 140) + ((it.input || "").length > 140 ? "…" : ""));
-      return '<article class="p-4 bg-white rounded-2xl border border-slate-200">'
-        + '<div class="flex items-center justify-between gap-2 mb-1"><span class="text-xs font-bold uppercase tracking-wide text-slate-600">' + label + '</span><span class="text-xs text-slate-500">' + escapeHtml(when) + '</span></div>'
-        + '<p class="text-sm text-slate-700 leading-relaxed mb-2">' + escapeHtml(summary) + '</p>'
-        + (it.goal ? '<p class="text-xs text-slate-500 leading-relaxed mb-2">Goal: ' + escapeHtml(it.goal) + '</p>' : '')
-        + (outcomeLine(it) ? '<p class="text-xs font-bold leading-relaxed mb-3" style="color: #15803d;">' + escapeHtml(outcomeLine(it)) + '</p>' : '')
-        + (it.sent && !it.outcome ? '<p class="text-xs leading-relaxed mb-3" style="color: #92400e;">Sent — waiting to hear what happened.</p>' : '')
-        + (best ? '<p class="text-sm text-slate-500 leading-relaxed mb-3">Best: ' + escapeHtml(best.slice(0, 140)) + (best.length > 140 ? "…" : "") + '</p>' : '')
-        + (ratingSummary(getRating(it.result)) ? '<p class="text-xs text-slate-500 leading-relaxed mb-3">' + escapeHtml(ratingSummary(getRating(it.result))) + '</p>' : '')
-        + '<div class="flex gap-2"><button data-history-view="' + escapeHtml(it.id) + '" class="px-3 py-2.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Open</button>'
-        + '<button data-history-copy="' + escapeHtml(it.id) + '" class="px-3 py-2.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Copy best</button>'
-        + '<button data-history-delete="' + escapeHtml(it.id) + '" class="px-3 py-2.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Delete</button></div></article>';
+      /* Card system: a mini floating card — mode, score, a short
+         roast/verdict preview, date. The legacy goal + rating lines
+         are dropped here (the mini card shows the four briefed
+         fields); the full result still opens on tap. */
+      const previewSrc = (it.result && it.result.roast) || best || (it.input || "");
+      const preview = previewSrc.slice(0, 110) + (previewSrc.length > 110 ? "…" : "");
+      return '<article class="history-mini-card">'
+        + '<div class="flex items-center justify-between gap-2 mb-1"><span class="text-xs font-bold uppercase tracking-wide" style="color: #d4ff3f;">' + escapeHtml(label) + '</span><span class="text-xs" style="color: rgba(255,255,255,0.6);">' + escapeHtml(when) + '</span></div>'
+        + '<p class="text-lg font-bold text-white leading-tight mb-1">' + escapeHtml(summary) + '</p>'
+        + '<p class="text-sm leading-relaxed mb-3" style="color: rgba(255,255,255,0.8);">' + escapeHtml(preview) + '</p>'
+        + (outcomeLine(it) ? '<p class="text-xs font-bold leading-relaxed mb-3" style="color: #d4ff3f;">' + escapeHtml(outcomeLine(it)) + '</p>' : '')
+        + (it.sent && !it.outcome ? '<p class="text-xs leading-relaxed mb-3" style="color: #fbbf24;">Sent — waiting to hear what happened.</p>' : '')
+        + '<div class="flex gap-2"><button data-history-view="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: #d4ff3f; color: #160a2e;">Open</button>'
+        + '<button data-history-copy="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background: rgba(255,255,255,0.1);">Copy best</button>'
+        + '<button data-history-delete="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: rgba(239,68,68,0.15); color: #fca5a5;">Delete</button></div></article>';
     }).join("");
     renderPlan(); /* A check was added, cleared or deleted, so today's remaining checks changed too */
   }
@@ -2069,105 +2096,350 @@
     if (line) lines.push(line);
     return lines;
   }
-  function drawShareCard(data) {
+  /* ---------- Card system (1 Dec 2026): 9:16 share card ----------
+     Client-side only: the score, roast and best reply are drawn on
+     a 1080x1920 canvas and downloaded as a PNG. No backend call, so
+     it works even if the check happened a while ago. The flashy
+     Gen-Z style comes from the approved preview (strong purple /
+     blue / magenta gradients, dual electric accents, neon glow on
+     the score, gradient mode-badge pill, glowing gradient-border
+     reply bubble, coloured shadows, subtle grain) — the accents
+     live ONLY inside the card, never across the site UI.
+     Live scores are /100; the card shows score/10 with one decimal
+     (72 -> "7.2"). The roast is cut to its first sentence so it
+     stays punchy at a glance (Neon Edition refinement, 1 Dec).
+     Roast mode gets its own variant: hot pink-to-violet accents,
+     "TYPING SCORE", a bigger roast, "Your weakest text" (the
+     original input), "Upgraded version" (the best reply) and a
+     "Pro tip:" line from the result tip. */
+  function cardScore10(data) {
+    const s = typeof data.score === "number" ? Math.max(0, Math.min(100, data.score)) : 0;
+    return (s / 10).toFixed(1);
+  }
+  function cardPalette(mode) {
+    if (mode === "roast") {
+      return { bg: ["#3d0a3d", "#1e0b4d", "#5b0a2a"], accent1: "#ff2e88", accent2: "#a855f7", glow1: "rgba(255,46,136,0.30)", glow2: "rgba(168,85,247,0.25)", scoreLabel: "TYPING SCORE", bubbleBorder: ["#ff2e88", "#a855f7"] };
+    }
+    return { bg: ["#3b0764", "#1d2a7a", "#4a0a3d"], accent1: "#d4ff3f", accent2: "#22d3ee", glow1: "rgba(212,255,63,0.28)", glow2: "rgba(34,211,238,0.22)", scoreLabel: "RIZZ SCORE", bubbleBorder: ["#d4ff3f", "#22d3ee"] };
+  }
+  function cardRoastHeading(mode) {
+    if (mode === "shot") return "What's happening";
+    if (mode === "reply") return "What it means";
+    return (RIZZ_MODE_UI[mode] || RIZZ_MODE_UI.rizz).roastHeading || "The roast";
+  }
+  function cardModeLabel(mode) {
+    if (mode === "shot") return "Screenshot check";
+    return (RIZZ_MODE_UI[mode] && RIZZ_MODE_UI[mode].label) || (HISTORY_MODE_LABELS[mode] || "Rizz Check");
+  }
+  /* Punchier one-sentence roast: the first sentence only, so the
+     card never carries a paragraph. No sentence end found -> the
+     whole roast, wrapped and capped by the caller. */
+  function cardFirstSentence(text) {
+    const t = String(text || "").trim();
+    if (!t) return "";
+    const m = t.match(/^(.+?[.!?])(\s|$)/);
+    return m ? m[1] : t;
+  }
+  function cardRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") { ctx.roundRect(x, y, w, h, r); return; }
+    ctx.rect(x, y, w, h);
+  }
+  function cardGrain(ctx, W, H) {
+    /* Very subtle noise: a few thousand 1px specks at low alpha.
+       Deterministic-ish and cheap; skipped silently if the
+       context cannot draw rects. */
+    try {
+      ctx.save();
+      for (let i = 0; i < 2200; i++) {
+        const a = 0.02 + Math.random() * 0.03;
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fillRect(Math.floor(Math.random() * W), Math.floor(Math.random() * H), 1.5, 1.5);
+      }
+      ctx.restore();
+    } catch (e) { /* grain is decoration only */ }
+  }
+  function cardBestReply(data) {
+    const replies = Array.isArray(data.replies) ? data.replies : [];
+    const smooth = replies.find(function (r) { return r && r.style === "smooth" && r.text; });
+    return smooth || replies[0] || null;
+  }
+  function cardBestLabel(data) {
+    const rLabels = replyLabelsFor(data.mode);
+    const best = cardBestReply(data);
+    const styleIdx = { smooth: 0, funny: 1, chill: 2 };
+    const bi = best && styleIdx[best.style] !== undefined ? styleIdx[best.style] : 0;
+    return (rLabels[bi] || "").toUpperCase();
+  }
+  function drawShareCard(data, input) {
     if (!data) return null;
     const canvas = document.createElement("canvas");
-    const W = 900;
-    const H = 1125;
+    const W = 1080;
+    const H = 1920;
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    const pal = cardPalette(data.mode);
+    const isRoast = data.mode === "roast";
+    /* Rich dark gradient background, diagonal, with two soft
+       coloured glow blobs (top-right, bottom-left). */
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, pal.bg[0]);
+    bg.addColorStop(0.5, pal.bg[1]);
+    bg.addColorStop(1, pal.bg[2]);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    const glow1 = ctx.createRadialGradient(W * 0.85, H * 0.12, 0, W * 0.85, H * 0.12, 520);
+    glow1.addColorStop(0, pal.glow1);
+    glow1.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow1;
+    ctx.fillRect(0, 0, W, H);
+    const glow2 = ctx.createRadialGradient(W * 0.1, H * 0.85, 0, W * 0.1, H * 0.85, 560);
+    glow2.addColorStop(0, pal.glow2);
+    glow2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow2;
+    ctx.fillRect(0, 0, W, H);
+    cardGrain(ctx, W, H);
+    /* Top bar: wordmark left, gradient mode-badge pill right. */
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 40px Inter, sans-serif";
+    ctx.fillText("BEFOREYOUSAY", 72, 116);
+    const modeLabel = cardModeLabel(data.mode).toUpperCase();
+    ctx.font = "800 28px Inter, sans-serif";
+    const pillW = ctx.measureText(modeLabel).width + 56;
+    const pillX = W - 72 - pillW;
+    const badge = ctx.createLinearGradient(pillX, 0, pillX + pillW, 0);
+    badge.addColorStop(0, pal.accent1);
+    badge.addColorStop(1, pal.accent2);
+    ctx.save();
+    ctx.shadowColor = pal.accent1;
+    ctx.shadowBlur = 24;
+    cardRoundRect(ctx, pillX, 78, pillW, 56, 28);
+    ctx.fillStyle = badge;
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "#160a2e";
+    ctx.textAlign = "center";
+    ctx.fillText(modeLabel, pillX + pillW / 2, 116);
+    /* Big score: gradient-filled number with a neon glow, a
+       clearer stylised "/10", then the score label and the
+       personality line (the result label, bolder than before). */
+    const score10 = cardScore10(data);
+    ctx.textAlign = "center";
+    const scoreGrad = ctx.createLinearGradient(W / 2 - 260, 0, W / 2 + 260, 0);
+    scoreGrad.addColorStop(0, pal.accent1);
+    scoreGrad.addColorStop(1, pal.accent2);
+    ctx.save();
+    ctx.shadowColor = pal.accent1;
+    ctx.shadowBlur = 55;
+    ctx.fillStyle = scoreGrad;
+    ctx.font = "800 270px Inter, sans-serif";
+    const numW = ctx.measureText(score10).width;
+    ctx.fillText(score10, W / 2 - 90, 520);
+    ctx.restore();
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.font = "italic 800 96px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("/10", W / 2 - 90 + numW / 2 + 24, 520);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 42px Inter, sans-serif";
+    try { ctx.letterSpacing = "10px"; } catch (e) { /* older canvas */ }
+    ctx.fillText(pal.scoreLabel, W / 2, 600);
+    try { ctx.letterSpacing = "0px"; } catch (e) { /* older canvas */ }
+    if (data.label) {
+      const labGrad = ctx.createLinearGradient(W / 2 - 200, 0, W / 2 + 200, 0);
+      labGrad.addColorStop(0, pal.accent1);
+      labGrad.addColorStop(1, pal.accent2);
+      ctx.fillStyle = labGrad;
+      ctx.font = "800 46px Inter, sans-serif";
+      ctx.fillText(String(data.label), W / 2, 668);
+    }
+    /* The roast — first sentence only, bigger in the roast variant. */
+    const roastSize = isRoast ? 48 : 44;
+    ctx.textAlign = "left";
+    ctx.fillStyle = pal.accent1;
+    ctx.font = "800 32px Inter, sans-serif";
+    ctx.fillText("THE ROAST", 72, 800);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "500 " + roastSize + "px Inter, sans-serif";
+    const roastLines = wrapCardText(ctx, cardFirstSentence(data.roast), W - 144);
+    let y = 800 + roastSize + 22;
+    roastLines.slice(0, 3).forEach(function (line) { ctx.fillText(line, 72, y); y += roastSize + 18; });
+    if (isRoast) {
+      /* Roast variant: your weakest text, then the upgraded
+         version in the bubble, then a pro tip at the bottom. */
+      ctx.fillStyle = "#ff7ab8";
+      ctx.font = "800 32px Inter, sans-serif";
+      ctx.fillText("YOUR WEAKEST TEXT", 72, 1030);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.font = "500 38px Inter, sans-serif";
+      const weakLines = wrapCardText(ctx, String(input || "").trim() || "Your original text", W - 144);
+      let wy = 1086;
+      weakLines.slice(0, 2).forEach(function (line) { ctx.fillText(line, 72, wy); wy += 52; });
+      ctx.fillStyle = pal.accent1;
+      ctx.font = "800 32px Inter, sans-serif";
+      ctx.fillText("UPGRADED VERSION", 72, 1240);
+      drawCardBubble(ctx, W, 1272, 300, data);
+      if (data.tip) {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 30px Inter, sans-serif";
+        ctx.fillText("PRO TIP:", 72, 1660);
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.font = "500 34px Inter, sans-serif";
+        const tipLines = wrapCardText(ctx, String(data.tip), W - 144);
+        let ty = 1708;
+        tipLines.slice(0, 2).forEach(function (line) { ctx.fillText(line, 72, ty); ty += 46; });
+      }
+    } else {
+      /* Every other mode: "Send this instead" + the best reply
+         in the glowing gradient-border bubble. */
+      ctx.fillStyle = pal.accent1;
+      ctx.font = "800 32px Inter, sans-serif";
+      ctx.fillText("SEND THIS INSTEAD", 72, 1150);
+      drawCardBubble(ctx, W, 1182, 340, data);
+    }
+    /* Bottom branding, heavier than the old card: the site line
+       bold, plus a small save/share mark row. */
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 44px Inter, sans-serif";
+    ctx.fillText("beforeyousay.com", W / 2, 1840);
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.font = "700 28px Inter, sans-serif";
+    ctx.fillText("↓  Save      ↗  Share", W / 2, 1892);
+    return canvas;
+  }
+  /* The glowing gradient-border message bubble, shared by the
+     normal and roast card layouts. x/y/w fixed to the card grid;
+     the reply text wraps inside at high contrast. */
+  function drawCardBubble(ctx, W, top, height, data) {
+    const pal = cardPalette(data.mode);
+    const BX = 72, BW = W - 144;
+    const border = ctx.createLinearGradient(BX, 0, BX + BW, 0);
+    border.addColorStop(0, pal.bubbleBorder[0]);
+    border.addColorStop(1, pal.bubbleBorder[1]);
+    ctx.save();
+    ctx.shadowColor = pal.accent1;
+    ctx.shadowBlur = 32;
+    cardRoundRect(ctx, BX, top, BW, height, 36);
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    cardRoundRect(ctx, BX, top, BW, height, 36);
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.restore();
+    const best = cardBestReply(data);
+    const bestLabel = cardBestLabel(data);
+    ctx.textAlign = "left";
+    ctx.fillStyle = pal.accent1;
+    ctx.font = "800 28px Inter, sans-serif";
+    ctx.fillText("BEST REPLY" + (bestLabel ? " · " + bestLabel : ""), BX + 36, top + 52);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "500 38px Inter, sans-serif";
+    const lines = wrapCardText(ctx, (best && best.text) || "", BW - 72);
+    let y = top + 108;
+    lines.slice(0, 4).forEach(function (line) { ctx.fillText(line, BX + 36, y); y += 52; });
+  }
+  /* Before/After share: one landscape image with the pair side by
+     side — left "Original" (muted rose, the user's original text,
+     NO score number) and right "Fixed" (lime, the improved reply
+     and the real result score /10). The original score is never
+     invented: no original score exists in the check data, so that
+     card carries the label "before" and no number at all. */
+  function drawBeforeAfterCard(data, input) {
+    if (!data) return null;
+    const canvas = document.createElement("canvas");
+    const W = 1920;
+    const H = 1080;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, "#160a2e");
     bg.addColorStop(0.5, "#1e0b3d");
     bg.addColorStop(1, "#12081f");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
-    /* Result screens premium (1 Dec 2026): the share card is now a
-       tall story-style card — a floating panel on the dark
-       gradient, verdict + a drawn score ring up top, one best
-       reply, wordmark and site line. Same 900x1125 canvas, same
-       download behaviour, same data. The wordmark size (44px),
-       the verdict shrink-to-fit (84px start, 48px floor) and the
-       footer line are unchanged from before. */
     ctx.textAlign = "center";
-    ctx.fillStyle = "#d4ff3f";
-    ctx.font = "bold 44px Inter, sans-serif";
-    ctx.fillText("BEFOREYOUSAY", W / 2, 84);
-    ctx.fillStyle = "rgba(212,255,63,0.5)";
-    ctx.fillRect(W / 2 - 60, 108, 120, 4);
-    /* Floating panel: soft dark card on the gradient, like the
-       on-screen result cards. roundRect is in every modern
-       browser; the fallback is a plain rect fill. */
-    const PX = 60, PY = 140, PW = 780, PH = 820, PR = 36;
-    ctx.beginPath();
-    if (typeof ctx.roundRect === "function") {
-      ctx.roundRect(PX, PY, PW, PH, PR);
-      ctx.fillStyle = "rgba(0,0,0,0.32)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.14)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = "rgba(0,0,0,0.32)";
-      ctx.fillRect(PX, PY, PW, PH);
-    }
-    ctx.fillStyle = "#d4ff3f";
-    ctx.font = "bold 28px Inter, sans-serif";
-    ctx.fillText("YOUR RESULT", W / 2, 200);
-    ctx.fillStyle = "#d4ff3f";
-    let vFont = 84;
-    const verdictText = "Verdict: " + (VERDICT_LABELS[data.verdict] || "");
-    ctx.font = "bold " + vFont + "px Inter, sans-serif";
-    if (ctx.measureText) {
-      const vWidth = ctx.measureText(verdictText).width;
-      if (vWidth > W - 80) vFont = Math.max(48, Math.floor(vFont * (W - 80) / vWidth));
-      ctx.font = "bold " + vFont + "px Inter, sans-serif";
-    }
-    ctx.fillText(verdictText, W / 2, 292);
-    /* Score ring: grey track + lime arc for the score, big number
-       and label sitting inside it. */
-    const score = typeof data.score === "number" ? Math.max(0, Math.min(100, Math.round(data.score))) : 0;
-    const RX = W / 2, RY = 440, RR = 92;
-    ctx.beginPath();
-    ctx.arc(RX, RY, RR, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,255,255,0.15)";
-    ctx.lineWidth = 16;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(RX, RY, RR, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * score) / 100);
-    ctx.strokeStyle = "#d4ff3f";
-    ctx.lineWidth = 16;
-    ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 64px Inter, sans-serif";
-    ctx.fillText(String(score), RX, 452);
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "bold 30px Inter, sans-serif";
-    ctx.fillText("/100" + (data.label ? " · " + data.label : ""), RX, 498);
-    /* One best reply: the smooth reply (or the first reply),
-       labelled with its style — the card reads at a glance. */
-    const rLabels = replyLabelsFor(data.mode);
-    const replies = Array.isArray(data.replies) ? data.replies : [];
-    const smooth = replies.find(function (r) { return r && r.style === "smooth"; });
-    const best = smooth || replies[0] || null;
-    const styleIdx = { smooth: 0, funny: 1, chill: 2 };
-    const bi = best && styleIdx[best.style] !== undefined ? styleIdx[best.style] : 0;
-    const bestLabel = (rLabels[bi] || "").toUpperCase();
+    ctx.font = "800 44px Inter, sans-serif";
+    ctx.fillText("BEFOREYOUSAY", W / 2, 72);
+    const PW = 860, PH = 820, PY = 110;
+    /* Original — muted rose, no score, just the text + "before". */
+    const LX = 70;
+    ctx.save();
+    cardRoundRect(ctx, LX, PY, PW, PH, 40);
+    ctx.fillStyle = "rgba(255,46,136,0.08)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,122,184,0.55)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
     ctx.textAlign = "left";
-    ctx.fillStyle = "#d4ff3f";
-    ctx.font = "bold 28px Inter, sans-serif";
-    ctx.fillText("BEST REPLY" + (bestLabel ? " · " + bestLabel : ""), 110, 600);
+    ctx.fillStyle = "#ff7ab8";
+    ctx.font = "800 34px Inter, sans-serif";
+    ctx.fillText("ORIGINAL", LX + 44, PY + 64);
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = "500 30px Inter, sans-serif";
+    ctx.fillText("What you wrote", LX + 44, PY + 112);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "34px Inter, sans-serif";
-    const bestLines = wrapCardText(ctx, (best && best.text) || "", W - 220);
-    let y = 648;
-    bestLines.slice(0, 4).forEach(function (line) { ctx.fillText(line, 110, y); y += 48; });
+    ctx.font = "500 36px Inter, sans-serif";
+    const origText = String(input || "").trim();
+    const origLines = wrapCardText(ctx, origText || "Original text not saved for this check.", PW - 88);
+    let oy = PY + 180;
+    origLines.slice(0, 6).forEach(function (line) { ctx.fillText(line, LX + 44, oy); oy += 50; });
+    ctx.fillStyle = "rgba(255,122,184,0.75)";
+    ctx.font = "800 28px Inter, sans-serif";
+    ctx.fillText("BEFORE", LX + 44, PY + PH - 44);
+    /* Fixed — lime, the best reply + the real score /10. */
+    const RX = 990;
+    ctx.save();
+    ctx.shadowColor = "#d4ff3f";
+    ctx.shadowBlur = 36;
+    cardRoundRect(ctx, RX, PY, PW, PH, 40);
+    ctx.fillStyle = "rgba(212,255,63,0.08)";
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    cardRoundRect(ctx, RX, PY, PW, PH, 40);
+    ctx.strokeStyle = "#d4ff3f";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#d4ff3f";
+    ctx.font = "800 34px Inter, sans-serif";
+    ctx.fillText("FIXED", RX + 44, PY + 64);
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = "500 30px Inter, sans-serif";
+    ctx.fillText("Better version", RX + 44, PY + 112);
+    const best = cardBestReply(data);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "500 36px Inter, sans-serif";
+    const fixLines = wrapCardText(ctx, (best && best.text) || "", PW - 88);
+    let fy = PY + 180;
+    fixLines.slice(0, 6).forEach(function (line) { ctx.fillText(line, RX + 44, fy); fy += 50; });
+    ctx.fillStyle = "#d4ff3f";
+    ctx.font = "800 84px Inter, sans-serif";
+    ctx.fillText(cardScore10(data), RX + 44, PY + PH - 96);
+    const scoreW = ctx.measureText(cardScore10(data)).width;
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "italic 800 40px Inter, sans-serif";
+    ctx.fillText("/10", RX + 44 + scoreW + 12, PY + PH - 96);
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.font = "800 26px Inter, sans-serif";
+    ctx.fillText("RIZZ SCORE", RX + 44, PY + PH - 44);
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(255,255,255,0.6)";
-    ctx.font = "bold 34px Inter, sans-serif";
-    ctx.fillText("beforeyousay.com", W / 2, 1075);
+    ctx.font = "800 34px Inter, sans-serif";
+    ctx.fillText("beforeyousay.com", W / 2, 1010);
     return canvas;
   }
   function saveShareCard() {
@@ -2178,11 +2450,30 @@
       return;
     }
     let canvas = null;
-    try { canvas = drawShareCard(it.result); } catch (e) { canvas = null; }
+    try { canvas = drawShareCard(it.result, it.input); } catch (e) { canvas = null; }
     if (!canvas) {
       if (statusEl) statusEl.textContent = "Your browser couldn't make the image — try the Copy button instead.";
       return;
     }
+    downloadShareCanvas(canvas, "beforeyousay-rizz.png", statusEl, "Saved — share it anywhere.");
+  }
+  /* Card system: the Before/After pair saves as one landscape PNG. */
+  function saveBeforeAfterCard() {
+    const statusEl = document.getElementById("rizz-share-status");
+    const it = getCurrentHistoryItem();
+    if (!it || !it.result) {
+      if (statusEl) statusEl.textContent = "Nothing to save yet — check a text first.";
+      return;
+    }
+    let canvas = null;
+    try { canvas = drawBeforeAfterCard(it.result, it.input); } catch (e) { canvas = null; }
+    if (!canvas) {
+      if (statusEl) statusEl.textContent = "Your browser couldn't make the image — try the Copy button instead.";
+      return;
+    }
+    downloadShareCanvas(canvas, "beforeyousay-before-after.png", statusEl, "Saved — share the glow-up anywhere.");
+  }
+  function downloadShareCanvas(canvas, filename, statusEl, okText) {
     function download(blob) {
       if (!blob) {
         if (statusEl) statusEl.textContent = "Couldn't make the image — try the Copy button instead.";
@@ -2191,26 +2482,64 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "beforeyousay-rizz.png";
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      if (statusEl) statusEl.textContent = "Saved — share it anywhere.";
+      if (statusEl) statusEl.textContent = okText;
     }
     if (typeof canvas.toBlob === "function") {
       try { canvas.toBlob(download, "image/png"); } catch (e) { if (statusEl) statusEl.textContent = "Couldn't make the image — try the Copy button instead."; }
     } else if (typeof canvas.toDataURL === "function") {
       const a = document.createElement("a");
       a.href = canvas.toDataURL("image/png");
-      a.download = "beforeyousay-rizz.png";
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      if (statusEl) statusEl.textContent = "Saved — share it anywhere.";
+      if (statusEl) statusEl.textContent = okText;
     } else if (statusEl) {
       statusEl.textContent = "Your browser couldn't make the image — try the Copy button instead.";
     }
+  }
+  /* Card system: "Share this result" opens the native share sheet
+     with the 9:16 card image where the browser supports it, and
+     falls back to a plain download everywhere else. A cancelled
+     share (AbortError) is silent — it is not a failure. */
+  function shareResultImage() {
+    const statusEl = document.getElementById("rizz-share-status");
+    const it = getCurrentHistoryItem();
+    if (!it || !it.result) {
+      if (statusEl) statusEl.textContent = "Nothing to share yet — check a text first.";
+      return;
+    }
+    let canvas = null;
+    try { canvas = drawShareCard(it.result, it.input); } catch (e) { canvas = null; }
+    if (!canvas) {
+      if (statusEl) statusEl.textContent = "Your browser couldn't make the image — try the Copy button instead.";
+      return;
+    }
+    function fallback(blob) { downloadShareCanvas(canvas, "beforeyousay-rizz.png", statusEl, "Saved — share it anywhere."); }
+    if (typeof canvas.toBlob !== "function") { fallback(null); return; }
+    try {
+      canvas.toBlob(function (blob) {
+        if (!blob) { if (statusEl) statusEl.textContent = "Couldn't make the image — try the Copy button instead."; return; }
+        if (navigator.share && typeof File !== "undefined") {
+          const file = new File([blob], "beforeyousay-rizz.png", { type: "image/png" });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: "BeforeYouSay result", text: "Checked my text on BeforeYouSay" }).then(function () {
+              if (statusEl) statusEl.textContent = "Shared — nice one.";
+            }).catch(function (e) {
+              if (e && e.name === "AbortError") return;
+              fallback(blob);
+            });
+            return;
+          }
+        }
+        fallback(blob);
+      }, "image/png");
+    } catch (e) { fallback(null); }
   }
 
 
@@ -2342,7 +2671,13 @@
       if (el) el.textContent = rLabels[i];
     });
     renderOutcomeState();
-    document.getElementById("rizz-results").classList.remove("hidden");
+    const resultsEl = document.getElementById("rizz-results");
+    resultsEl.classList.remove("hidden");
+    /* Card system: replay the soft entrance (scale + fade + slight
+       bounce) every time the results appear. */
+    resultsEl.classList.remove("rizz-results-enter");
+    void resultsEl.offsetWidth;
+    resultsEl.classList.add("rizz-results-enter");
     document.getElementById("empty-state").classList.add("hidden");
     document.getElementById("skeleton").classList.add("hidden");
     document.getElementById("legacy-result").classList.add("hidden");
@@ -2353,7 +2688,7 @@
   function rizzShareText(data) {
     if (!data) return "";
     const best = rizzBestReply({ type: "rizz", result: data });
-    return "Verdict: " + (VERDICT_LABELS[data.verdict] || "") + "\nBetter reply: " + best + "\nChecked on BeforeYouSay";
+    return "Verdict: " + (VERDICT_LABELS[data.verdict] || "") + "\nRizz score: " + cardScore10(data) + "/10\nBetter reply: " + best + "\nbeforeyousay.com";
   }
 
   function updateRizzCheckButton() {
@@ -3015,8 +3350,15 @@
     if (vote) vote.classList.remove("hidden");
   }
   function wireShareLink() {
+    /* Card system: "Share this result" now opens the native share
+       sheet with the 9:16 card image (falling back to a download).
+       The old link-copy lives on as the small "Copy result link"
+       button under the action bar, so the #r= share link is still
+       one tap away. */
     const btn = document.getElementById("rizz-share-link-btn");
-    if (btn) btn.addEventListener("click", function () {
+    if (btn) btn.addEventListener("click", function () { shareResultImage(); });
+    const copyLinkBtn = document.getElementById("rizz-copy-link-btn");
+    if (copyLinkBtn) copyLinkBtn.addEventListener("click", function () {
       const status = document.getElementById("rizz-share-link-status");
       const it = getCurrentHistoryItem();
       if (!it || !it.result) {
@@ -3881,6 +4223,7 @@
     });
   });
   document.getElementById("rizz-save-image-btn").addEventListener("click", function () { saveShareCard(); });
+  document.getElementById("rizz-before-after-btn").addEventListener("click", function () { saveBeforeAfterCard(); });
   renderStreak();
   renderDailyTip();
   renderPeople();
