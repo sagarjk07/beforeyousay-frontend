@@ -2644,20 +2644,24 @@
 
   /* Turnstile tokens are single-use: a retry after a dropped connection
      must reset the widget and wait for a FRESH token, never resend the
-     spent one (the 22 Nov 2026 phone test failed exactly that way). */
+     spent one (the 22 Nov 2026 phone test failed exactly that way).
+     Fresh-token fix (1 Dec 2026): the old helper polled immediately
+     after reset, so the first poll could read the OLD spent token
+     before reset cleared it and resolve with it. Now the token in
+     the DOM is captured before reset, and only a DIFFERENT token is
+     accepted. If the Turnstile API is unavailable, fall back to the
+     DOM token as before. */
   function freshRizzToken() {
-    /* Reset the widget (clears the spent token), then poll the DOM
-       input for a fresh one, up to RIZZ_TOKEN_WAIT_MS. Returns the
-       fresh token, or null if none appears (an interactive challenge
-       the user must tick). */
-    if (window.turnstile && typeof window.turnstile.reset === "function") {
-      try { window.turnstile.reset(); } catch (e) { /* keep the old token */ }
+    const oldToken = rizzTurnstileToken();
+    if (!(window.turnstile && typeof window.turnstile.reset === "function")) {
+      return Promise.resolve(oldToken || null);
     }
+    try { window.turnstile.reset(); } catch (e) { return Promise.resolve(oldToken || null); }
     return new Promise(function (resolve) {
       const started = Date.now();
       function check() {
         const token = rizzTurnstileToken();
-        if (token) { resolve(token); return; }
+        if (token && token !== oldToken) { resolve(token); return; }
         if (Date.now() - started > RIZZ_TOKEN_WAIT_MS) { resolve(null); return; }
         setTimeout(check, 250);
       }
@@ -2819,51 +2823,65 @@
     if (text.length === 0) { showError("Paste a DM or text to check first.", "rizz-error-msg"); return; }
     if (text.length > RIZZ_MAX_CHARS) { showError("Keep it under " + RIZZ_MAX_CHARS + " characters — paste the message, not the whole chat.", "rizz-error-msg"); return; }
     if (!canCheckToday()) { showError("That's your free checks for today — sign in for more tomorrow, or come back tomorrow.", "rizz-error-msg"); return; }
-    const token = rizzTurnstileToken();
-    if (!token) { showError("Please tick the human-check box first.", "rizz-error-msg"); return; }
-    const resultsEl = document.getElementById("rizz-results");
-    const skeleton = document.getElementById("skeleton");
-    const errEl = document.getElementById("rizz-error-msg");
-    if (errEl) errEl.classList.add("hidden");
-    if (resultsEl) resultsEl.classList.add("hidden");
-    if (skeleton) skeleton.classList.remove("hidden");
-    document.getElementById("empty-state").classList.add("hidden");
-    document.getElementById("legacy-result").classList.add("hidden");
-    rizzStartLoading();
-    const payload = { text: text, turnstileToken: token };
-    payload.mode = currentMode;
-    const styleSample = getStyleSample();
-    if (styleSample) payload.styleSample = styleSample;
-    const styleExamples = getStyleExamples();
-    if (styleExamples) payload.styleExamples = styleExamples;
-    const _pc = personContextFor(getSelectedPerson());
-    if (_pc) payload.personContext = _pc;
-    postRizz(payload).then(function (resp) {
-      rizzStopLoading();
-      if (!resp) { showError("Connection dropped — please check your connection and try again.", "rizz-error-msg"); return; }
-      if (!resp.ok) {
-        return resp.json().catch(function () { return {}; }).then(function (errBody) {
-          showError(rizzFriendlyError(errBody, resp.status), "rizz-error-msg");
-        });
+    /* Fresh-token fix (1 Dec 2026): the token in the DOM is from page
+       load - single-use and short-lived, so it can be stale by the
+       time the user taps check. Reset the widget and wait for a fresh
+       one instead; if none appears, the user must tick the box. */
+    const rizzBtn0 = document.getElementById("rizz-check-btn");
+    if (rizzBtn0) { rizzBtn0.dataset.busy = "1"; rizzBtn0.disabled = true; }
+    const rizzStatus0 = document.getElementById("rizz-status");
+    if (rizzStatus0) rizzStatus0.textContent = "Checking the human check\u2026";
+    freshRizzToken().then(function (token) {
+      if (!token) {
+        if (rizzBtn0) rizzBtn0.dataset.busy = "";
+        updateRizzCheckButton();
+        showError("Please tick the human-check box first.", "rizz-error-msg");
+        return;
       }
-      return resp.json().then(function (data) {
-        /* Five-changes-v2: a bad verdict is a failed check — show
-           the failure and add NO history, so it consumes no daily
-           check. */
-        if (!isValidVerdict(data.verdict)) { showError("That check failed. Try again.", "rizz-error-msg"); return; }
-        const saved = addHistory({ type: "rizz", mode: currentMode, input: text, result: data, person: getSelectedPersonId() || "" });
-        currentHistoryId = saved.id;
-        recordStreakDay();
-        /* Cloud people memory: the check teaches the summary — fire
-           and forget, never blocks the result. */
-        const _personId = getSelectedPersonId();
-        if (_personId) refreshPersonSummary(_personId, text, null, currentMode);
-        displayRizz(data);
-        markFirstCheckDone();
+      const resultsEl = document.getElementById("rizz-results");
+      const skeleton = document.getElementById("skeleton");
+      const errEl = document.getElementById("rizz-error-msg");
+      if (errEl) errEl.classList.add("hidden");
+      if (resultsEl) resultsEl.classList.add("hidden");
+      if (skeleton) skeleton.classList.remove("hidden");
+      document.getElementById("empty-state").classList.add("hidden");
+      document.getElementById("legacy-result").classList.add("hidden");
+      rizzStartLoading();
+      const payload = { text: text, turnstileToken: token };
+      payload.mode = currentMode;
+      const styleSample = getStyleSample();
+      if (styleSample) payload.styleSample = styleSample;
+      const styleExamples = getStyleExamples();
+      if (styleExamples) payload.styleExamples = styleExamples;
+      const _pc = personContextFor(getSelectedPerson());
+      if (_pc) payload.personContext = _pc;
+      postRizz(payload).then(function (resp) {
+        rizzStopLoading();
+        if (!resp) { showError("Connection dropped — please check your connection and try again.", "rizz-error-msg"); return; }
+        if (!resp.ok) {
+          return resp.json().catch(function () { return {}; }).then(function (errBody) {
+            showError(rizzFriendlyError(errBody, resp.status), "rizz-error-msg");
+          });
+        }
+        return resp.json().then(function (data) {
+          /* Five-changes-v2: a bad verdict is a failed check — show
+             the failure and add NO history, so it consumes no daily
+             check. */
+          if (!isValidVerdict(data.verdict)) { showError("That check failed. Try again.", "rizz-error-msg"); return; }
+          const saved = addHistory({ type: "rizz", mode: currentMode, input: text, result: data, person: getSelectedPersonId() || "" });
+          currentHistoryId = saved.id;
+          recordStreakDay();
+          /* Cloud people memory: the check teaches the summary — fire
+             and forget, never blocks the result. */
+          const _personId = getSelectedPersonId();
+          if (_personId) refreshPersonSummary(_personId, text, null, currentMode);
+          displayRizz(data);
+          markFirstCheckDone();
+        });
+      }).catch(function (err) {
+        rizzStopLoading();
+        showError(rizzFriendlyError(err), "rizz-error-msg");
       });
-    }).catch(function (err) {
-      rizzStopLoading();
-      showError(rizzFriendlyError(err), "rizz-error-msg");
     });
   });
 
@@ -4246,53 +4264,67 @@
   document.getElementById("shot-check-btn").addEventListener("click", function () {
     if (!shotImageDataUrl) { showError("Add a screenshot first.", "shot-error-msg"); return; }
     if (!canCheckToday()) { showError("That's your free checks for today — sign in for more tomorrow, or come back tomorrow.", "shot-error-msg"); return; }
-    const token = rizzTurnstileToken();
-    if (!token) { showError("Please tick the human-check box first.", "shot-error-msg"); return; }
-    const resultsEl = document.getElementById("rizz-results");
-    const skeleton = document.getElementById("skeleton");
-    const errEl = document.getElementById("shot-error-msg");
-    if (errEl) errEl.classList.add("hidden");
-    if (resultsEl) resultsEl.classList.add("hidden");
-    if (skeleton) skeleton.classList.remove("hidden");
-    document.getElementById("empty-state").classList.add("hidden");
-    document.getElementById("legacy-result").classList.add("hidden");
-    const btn = document.getElementById("shot-check-btn");
-    const status = document.getElementById("shot-status");
-    if (btn) { btn.dataset.busy = "1"; btn.disabled = true; }
-    if (status) status.textContent = "Reading your screenshot...";
-    const payload = { image: shotImageDataUrl, mimeType: shotImageMime, turnstileToken: token, mode: shotMode };
-    const styleSample = getStyleSample();
-    if (styleSample) payload.styleSample = styleSample;
-    const styleExamples = getStyleExamples();
-    if (styleExamples) payload.styleExamples = styleExamples;
-    const _pc2 = personContextFor(getSelectedPerson());
-    if (_pc2) payload.personContext = _pc2;
-    postShot(payload).then(function (resp) {
-      if (btn) btn.dataset.busy = "";
-      updateShotCheckButton();
-      if (skeleton) skeleton.classList.add("hidden");
-      if (!resp) { showError("Connection dropped — please check your connection and try again.", "shot-error-msg"); return; }
-      if (!resp.ok) {
-        return resp.json().catch(function () { return {}; }).then(function (errBody) {
-          showError(rizzFriendlyError(errBody, resp.status), "shot-error-msg");
-        });
+    /* Fresh-token fix (1 Dec 2026): the token in the DOM is from page
+       load - single-use and short-lived, so it can be stale by the
+       time the user taps check. Reset the widget and wait for a fresh
+       one instead; if none appears, the user must tick the box. */
+    const shotBtn0 = document.getElementById("shot-check-btn");
+    if (shotBtn0) { shotBtn0.dataset.busy = "1"; shotBtn0.disabled = true; }
+    const shotStatus0 = document.getElementById("shot-status");
+    if (shotStatus0) shotStatus0.textContent = "Checking the human check\u2026";
+    freshRizzToken().then(function (token) {
+      if (!token) {
+        if (shotBtn0) shotBtn0.dataset.busy = "";
+        updateShotCheckButton();
+        showError("Please tick the human-check box first.", "shot-error-msg");
+        return;
       }
-      return resp.json().then(function (data) {
-        /* Five-changes-v2: a bad verdict is a failed check — show
-           the failure and add NO history, so it consumes no daily
-           check. The history item carries the mode the check used. */
-        if (!isValidVerdict(data.verdict)) { showError("That check failed. Try again.", "shot-error-msg"); return; }
-        const saved = addHistory({ type: "rizz", mode: data.mode || shotMode, input: "Screenshot check", result: data, person: getSelectedPersonId() || "" });
-        currentHistoryId = saved.id;
-        recordStreakDay();
-        displayRizz(data);
-        markFirstCheckDone();
+      const resultsEl = document.getElementById("rizz-results");
+      const skeleton = document.getElementById("skeleton");
+      const errEl = document.getElementById("shot-error-msg");
+      if (errEl) errEl.classList.add("hidden");
+      if (resultsEl) resultsEl.classList.add("hidden");
+      if (skeleton) skeleton.classList.remove("hidden");
+      document.getElementById("empty-state").classList.add("hidden");
+      document.getElementById("legacy-result").classList.add("hidden");
+      const btn = document.getElementById("shot-check-btn");
+      const status = document.getElementById("shot-status");
+      if (btn) { btn.dataset.busy = "1"; btn.disabled = true; }
+      if (status) status.textContent = "Reading your screenshot...";
+      const payload = { image: shotImageDataUrl, mimeType: shotImageMime, turnstileToken: token, mode: shotMode };
+      const styleSample = getStyleSample();
+      if (styleSample) payload.styleSample = styleSample;
+      const styleExamples = getStyleExamples();
+      if (styleExamples) payload.styleExamples = styleExamples;
+      const _pc2 = personContextFor(getSelectedPerson());
+      if (_pc2) payload.personContext = _pc2;
+      postShot(payload).then(function (resp) {
+        if (btn) btn.dataset.busy = "";
+        updateShotCheckButton();
+        if (skeleton) skeleton.classList.add("hidden");
+        if (!resp) { showError("Connection dropped — please check your connection and try again.", "shot-error-msg"); return; }
+        if (!resp.ok) {
+          return resp.json().catch(function () { return {}; }).then(function (errBody) {
+            showError(rizzFriendlyError(errBody, resp.status), "shot-error-msg");
+          });
+        }
+        return resp.json().then(function (data) {
+          /* Five-changes-v2: a bad verdict is a failed check — show
+             the failure and add NO history, so it consumes no daily
+             check. The history item carries the mode the check used. */
+          if (!isValidVerdict(data.verdict)) { showError("That check failed. Try again.", "shot-error-msg"); return; }
+          const saved = addHistory({ type: "rizz", mode: data.mode || shotMode, input: "Screenshot check", result: data, person: getSelectedPersonId() || "" });
+          currentHistoryId = saved.id;
+          recordStreakDay();
+          displayRizz(data);
+          markFirstCheckDone();
+        });
+      }).catch(function (err) {
+        if (btn) btn.dataset.busy = "";
+        updateShotCheckButton();
+        if (skeleton) skeleton.classList.add("hidden");
+        showError(rizzFriendlyError(err), "shot-error-msg");
       });
-    }).catch(function (err) {
-      if (btn) btn.dataset.busy = "";
-      updateShotCheckButton();
-      if (skeleton) skeleton.classList.add("hidden");
-      showError(rizzFriendlyError(err), "shot-error-msg");
     });
   });
   document.getElementById("rizz-save-image-btn").addEventListener("click", function () { saveShareCard(); });
