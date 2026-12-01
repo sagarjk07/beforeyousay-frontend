@@ -2750,6 +2750,19 @@
     renderOutcomeState();
     const resultsEl = document.getElementById("rizz-results");
     resultsEl.classList.remove("hidden");
+    /* Action-bar visibility fix (1 Dec 2026): showMainTool /
+       hideMainTool hide #rizz-sent-wrap and #rizz-actions whenever
+       there is no current history item (fresh load, after viewing a
+       guide/vote/pass page) — and a fresh check never un-hid them,
+       so "I sent it" and the whole action bar stayed invisible after
+       a check even though the result showed. A result on screen in
+       the main tool always gets its buttons back. The shared vote
+       page is untouched: renderSharedResult hides these two elements
+       itself and never calls displayRizz. */
+    const sentWrap = document.getElementById("rizz-sent-wrap");
+    if (sentWrap) sentWrap.classList.remove("hidden");
+    const actions = document.getElementById("rizz-actions");
+    if (actions) actions.classList.remove("hidden");
     /* Card system: replay the soft entrance (scale + fade + slight
        bounce) every time the results appear. */
     resultsEl.classList.remove("rizz-results-enter");
