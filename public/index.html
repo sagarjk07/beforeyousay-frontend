@@ -26,7 +26,7 @@
   <!-- Favicon -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#160a2e">
+<meta name="theme-color" content="#fdfaff">
   <!-- Cloudflare Turnstile -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
@@ -40,33 +40,77 @@
   <link rel="stylesheet" href="/tailwind.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .rizz-body { background: linear-gradient(180deg, #160a2e 0%, #1e0b3d 45%, #12081f 100%); }
+    body { font-family: 'Inter', sans-serif; color: #120e24; }
+    /* Bright & colorful theme (1 Dec 2026): light pastel page with
+       vivid violet → hot pink → coral gradients, TicketEx
+       Classic-style. Soft light gradients (lavender, pink, mint,
+       peach, sky), floating shapes, subtle grain, strong colored
+       glows. The 9:16 share-card canvas keeps its dark neon look —
+       it is an exported image for TikTok, not page UI. */
+    .rizz-body { background-color: #fdfaff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"), radial-gradient(640px 340px at 88% -2%, rgba(255,46,136,0.22), transparent 70%), radial-gradient(720px 360px at 4% 2%, rgba(91,45,240,0.20), transparent 70%), radial-gradient(560px 320px at 96% 62%, rgba(56,189,248,0.20), transparent 70%), radial-gradient(600px 340px at 6% 88%, rgba(163,230,53,0.18), transparent 70%), linear-gradient(180deg, #fdfaff 0%, #f1e8ff 30%, #fce7f3 55%, #dbeafe 78%, #ffedd5 100%); }
+    header.sticky { border-image: linear-gradient(90deg, #5b2df0, #ff2e88, #f46053, #38bdf8) 1; border-bottom-width: 4px; }
+    /* Bold pass: the header stats read as pills with colored glows. */
+    #request-count { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 9999px; background: linear-gradient(90deg, rgba(91,45,240,0.14), rgba(255,46,136,0.14)); box-shadow: 0 4px 14px rgba(255,46,136,0.28); }
+    #streak-display:not(:empty) { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 9999px; background: linear-gradient(90deg, #ff2e88, #f46053); color: #fff; box-shadow: 0 4px 14px rgba(255,46,136,0.35); }
     /* TicketEx redesign (1 Dec 2026): the hero word in italic serif
-       with a lime-to-lavender gradient, like TicketEx's gradient
-       serif headline line. Instrument Serif loads with Inter above. */
-    .rizz-hero-word { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; background: linear-gradient(90deg, #d4ff3f, #c9b8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .rizz-score-ring { background: conic-gradient(#d4ff3f calc(var(--score, 0) * 1%), rgba(255,255,255,0.12) 0); }
+       with a vivid coral → magenta → violet gradient, like
+       TicketEx's gradient serif headline line. */
+    .rizz-hero-word { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; background: linear-gradient(90deg, #f46053, #ff2e88 35%, #a73bad 65%, #5b2df0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 14px rgba(255,46,136,0.35)); }
+    /* Bold pass: the hero headline is bigger and heavier so it owns the
+       page; the sub gets a touch more weight too. */
+    #hero-title { font-weight: 800; letter-spacing: -0.02em; font-size: clamp(2.6rem, 9vw, 4.25rem); line-height: 1.05; }
+    #hero-sub { font-weight: 500; }
+    .hero-section { position: relative; }
+    .hero-section > *:not(.hero-shapes) { position: relative; z-index: 1; }
+    .hero-shapes { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .hero-shape { position: absolute; border-radius: 58% 42% 55% 45% / 55% 48% 52% 45%; opacity: 0.55; animation: floaty 7s ease-in-out infinite; }
+    .hero-shape-1 { top: 0; left: 4%; width: 56px; height: 56px; background: linear-gradient(135deg, #5b2df0, #ff2e88); }
+    .hero-shape-2 { top: 34%; right: 2%; width: 44px; height: 44px; background: linear-gradient(135deg, #38bdf8, #5b2df0); animation-delay: -2s; }
+    .hero-shape-3 { bottom: 0; left: 16%; width: 36px; height: 36px; background: linear-gradient(135deg, #a3e635, #22d3ee); animation-delay: -4s; }
+    .hero-shape-4 { top: 6%; right: 20%; width: 28px; height: 28px; background: linear-gradient(135deg, #f46053, #ff2e88); animation-delay: -1s; }
+    /* Bold pass: four more playful shapes — plus, zigzag, ring, sparkle. */
+    .hero-shape-5 { top: 12%; left: 30%; width: 26px; height: 26px; background: linear-gradient(135deg, #ff2e88, #5b2df0); clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%); border-radius: 0; animation-delay: -3s; }
+    .hero-shape-6 { bottom: 10%; right: 8%; width: 42px; height: 22px; background: linear-gradient(90deg, #38bdf8, #a3e635); clip-path: polygon(0 70%, 20% 0, 40% 70%, 60% 0, 80% 70%, 100% 0, 100% 30%, 80% 100%, 60% 30%, 40% 100%, 20% 30%, 0 100%); border-radius: 0; animation-delay: -5s; }
+    .hero-shape-7 { top: 52%; left: 1%; width: 30px; height: 30px; background: transparent; border: 4px solid #ff2e88; border-radius: 50%; opacity: 0.7; animation-delay: -1.5s; }
+    .hero-shape-8 { top: 2%; right: 36%; width: 30px; height: 30px; background: linear-gradient(135deg, #f46053, #fbbf24); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); border-radius: 0; animation-delay: -0.5s; }
+    @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
+    .rizz-score-ring { background: conic-gradient(#5b2df0 0deg, #ff2e88 calc(var(--score, 0) * 1%), rgba(23,18,43,0.08) 0); }
     .copy-btn { transition: all 0.2s; }
     @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
     .fade-in { animation: fadeIn 0.35s ease forwards; }
-    .rizz-input:focus { border-color: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,0.1); }
-    .rizz-input::placeholder { color: rgba(255,255,255,0.4); }
-    .rizz-ghost { background: rgba(255,255,255,0.1); }
-    .rizz-ghost:hover { background: rgba(255,255,255,0.2); }
-    .rizz-muted-danger { color: rgba(255,255,255,0.8); }
-    .rizz-muted-danger:hover { color: #fca5a5; }
-    .rizz-link-hover:hover { color: #fff; }
+    .rizz-input:focus { border-color: #5b2df0; box-shadow: 0 0 0 4px rgba(91,45,240,0.28), 0 0 0 9px rgba(255,46,136,0.18); }
+    .rizz-input::placeholder { color: #9a94b5; }
+    .rizz-ghost { background: #ffffff; }
+    .rizz-ghost:hover { background: #f0ebfb; }
+    .rizz-muted-danger { color: #dc2626; }
+    .rizz-muted-danger:hover { color: #b91c1c; }
+    .rizz-link-hover:hover { color: #5b2df0; }
     .copy-btn:active { transform: scale(0.95); }
-    .mode-btn { padding: 0.5rem 0.9rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 0.875rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
-    .mode-btn.active { background: #d4ff3f; color: #160a2e; border-color: #d4ff3f; }
-    .tab-btn { flex: 1; padding: 0.75rem 1rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-weight: 700; cursor: pointer; transition: all 0.2s; }
-    .tab-btn.active { background: #d4ff3f; color: #160a2e; border-color: #d4ff3f; }
-    .shot-dropzone { border: 2px dashed rgba(255,255,255,0.3); border-radius: 1rem; padding: 2rem 1rem; text-align: center; cursor: pointer; }
-    .shot-dropzone.drag { border-color: #d4ff3f; background: rgba(212,255,63,0.08); }
-    .shot-preview { max-width: 100%; max-height: 320px; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.2); }
+    .mode-btn { padding: 0.6rem 1.05rem; border-radius: 9999px; border: 2px solid #d9d2f0; background: #ffffff; color: #17122b; font-size: 0.95rem; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+    .mode-btn:hover { border-color: #5b2df0; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(91,45,240,0.28); }
+    /* Bright theme: mode chips carry a subtle pastel tint each, so
+       the picker reads as colorful pills; the active chip is the
+       vivid gradient for all modes. */
+    .mode-btn[data-mode="rizz"] { background: #fce7f3; border-color: #f9a8d4; }
+    .mode-btn[data-mode="reply"] { background: #bae6fd; border-color: #7dd3fc; }
+    .mode-btn[data-mode="opener"] { background: #fed7aa; border-color: #fdba74; }
+    .mode-btn[data-mode="apology"] { background: #ddd6fe; border-color: #c4b5fd; }
+    .mode-btn[data-mode="dry"] { background: #bbf7d0; border-color: #86efac; }
+    .mode-btn[data-mode="calm"] { background: #a5f3fc; border-color: #67e8f9; }
+    .mode-btn[data-mode="work"] { background: #c7d2fe; border-color: #a5b4fc; }
+    .mode-btn[data-mode="boundary"] { background: #fecdd3; border-color: #fda4af; }
+    .mode-btn[data-mode="deescalate"] { background: #99f6e4; border-color: #5eead4; }
+    .mode-btn[data-mode="roast"] { background: #fbcfe8; border-color: #f9a8d4; }
+    .mode-btn.active { background: linear-gradient(90deg, #5b2df0, #ff2e88); color: #fff; border-color: transparent; transform: scale(1.06); box-shadow: 0 0 0 3px rgba(255,46,136,0.35), 0 10px 24px rgba(255,46,136,0.45); }
+    .tab-btn { flex: 1; padding: 0.75rem 1rem; border-radius: 1rem; border: 1px solid #d9d2f0; background: #ffffff; color: #17122b; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .tab-btn:hover { border-color: #5b2df0; transform: translateY(-1px); }
+    .tab-btn.active { background: linear-gradient(90deg, #5b2df0, #ff2e88); color: #fff; border-color: transparent; box-shadow: 0 0 0 3px rgba(255,46,136,0.25), 0 10px 28px rgba(255,46,136,0.55); }
+    #tab-btn-shot.active { background: linear-gradient(90deg, #0ea5e9, #5b2df0); box-shadow: 0 0 0 3px rgba(14,165,233,0.3), 0 10px 28px rgba(14,165,233,0.5); }
+    .shot-dropzone { border: 2px dashed #a78bfa; border-radius: 1rem; padding: 2rem 1rem; text-align: center; cursor: pointer; background: rgba(91,45,240,0.05); box-shadow: 0 10px 26px rgba(91,45,240,0.12); }
+    .shot-dropzone.drag { border-color: #5b2df0; background: rgba(91,45,240,0.12); }
+    .shot-preview { max-width: 100%; max-height: 320px; border-radius: 1rem; border: 1px solid #d9d2f0; }
     /* GC-EVOLUTION: verdict badge (one per verdict) + outcome buttons. */
-    .verdict-badge { display: inline-block; padding: 0.8rem 1.6rem; border-radius: 9999px; font-size: 1.35rem; font-weight: 800; }
+    .verdict-badge { display: inline-block; padding: 0.8rem 1.6rem; border-radius: 9999px; font-size: 1.35rem; font-weight: 800; box-shadow: 0 6px 18px rgba(23,18,43,0.18); }
     /* UI batch 1: mode chips scroll horizontally on narrow screens
        instead of wrapping into a ragged block. */
     .mode-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -74,21 +118,36 @@
     .mode-scroll .mode-btn { flex-shrink: 0; }
     /* UI batch 1: softer "getting long" cue on the main text counter
        past 250 chars — the 500 limit is unchanged. */
-    .char-count-long { color: #fbbf24; }
-    .verdict-send { background: #d4ff3f; color: #160a2e; }
-    .verdict-tweak { background: #fbbf24; color: #160a2e; }
-    .verdict-wait { background: #fb923c; color: #160a2e; }
+    .char-count-long { color: #d97706; }
+    .verdict-send { background: #a3e635; color: #17122b; }
+    .verdict-tweak { background: #fbbf24; color: #17122b; }
+    .verdict-wait { background: #fb923c; color: #17122b; }
     .verdict-dont { background: #ef4444; color: #ffffff; }
-    .outcome-btn { padding: 0.5rem 0.9rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .outcome-btn.active { background: #d4ff3f; color: #160a2e; border-color: #d4ff3f; }
-    /* TicketEx redesign (1 Dec 2026): tiny uppercase lime eyebrows
+    .outcome-btn { padding: 0.5rem 0.9rem; border-radius: 9999px; border: 1px solid #d9d2f0; background: #ffffff; color: #17122b; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .outcome-btn:hover { border-color: #5b2df0; transform: translateY(-1px); }
+    .outcome-btn.active { background: linear-gradient(90deg, #5b2df0, #ff2e88); color: #fff; border-color: transparent; }
+    /* TicketEx redesign (1 Dec 2026): tiny uppercase violet eyebrows
        above section headings — the category label, then a
        sentence-case heading below it. */
-    .rizz-eyebrow { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.18em; color: #d4ff3f; margin-bottom: 0.25rem; }
+    .rizz-eyebrow { display: inline-block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.18em; color: #fff; background: linear-gradient(90deg, #5b2df0, #ff2e88); padding: 0.3rem 0.8rem; border-radius: 9999px; box-shadow: 0 4px 14px rgba(255,46,136,0.35); margin-bottom: 0.5rem; }
     /* TicketEx redesign: flat pill buttons (radius 999px), no
        shadows. ID selectors beat the Tailwind rounded-* classes, so
        no class edits are needed on the buttons themselves. */
     #rizz-check-btn, #shot-check-btn, #install-btn, #install-dismiss-btn, #ios-install-close-btn, #auth-open-btn, #auth-signout-btn, #auth-magic-btn, #auth-google-btn, #shared-try-btn, #vote-page-try-btn, #pass-page-try-btn, #pass-claim-btn, #guide-try-btn, #person-save-btn, #person-cancel-edit-btn, #drill-next-btn, #export-data-btn, #delete-everything-btn, #delete-account-btn, #delete-everything-yes-btn, #delete-everything-no-btn, #delete-confirm-btn, #delete-cancel-btn, #plan-pass-btn, #shot-remove-btn, #people-manage-btn, #clear-history-btn, #rizz-copy-all-btn, #rizz-save-image-btn, #rizz-before-after-btn, #rizz-share-link-btn, .tab-btn { border-radius: 9999px; }
+    /* Bright theme: primary gradient buttons carry a soft pink glow
+       that intensifies on hover, with a gentle lift. */
+    #rizz-check-btn, #shot-check-btn, #install-btn, #auth-open-btn, #auth-magic-btn, #shared-try-btn, #vote-page-try-btn, #pass-page-try-btn, #pass-claim-btn, #guide-try-btn, #person-save-btn, #rizz-copy-result-btn { box-shadow: 0 12px 30px rgba(255,46,136,0.45); }
+    #rizz-check-btn:hover, #shot-check-btn:hover, #install-btn:hover, #auth-open-btn:hover, #auth-magic-btn:hover, #shared-try-btn:hover, #vote-page-try-btn:hover, #pass-page-try-btn:hover, #pass-claim-btn:hover, #guide-try-btn:hover, #person-save-btn:hover, #rizz-copy-result-btn:hover { box-shadow: 0 18px 44px rgba(255,46,136,0.6); transform: translateY(-1px); }
+    /* Bold pass: the main check buttons are bigger, with a breathing
+       pulse glow (gated by prefers-reduced-motion below). */
+    #rizz-check-btn, #shot-check-btn { padding-top: 1.25rem; padding-bottom: 1.25rem; font-size: 1.25rem; animation: ctaPulse 2.6s ease-in-out infinite; }
+    @keyframes ctaPulse { 0%, 100% { box-shadow: 0 12px 30px rgba(255,46,136,0.45), 0 0 0 0 rgba(255,46,136,0.35); } 50% { box-shadow: 0 16px 42px rgba(255,46,136,0.65), 0 0 0 10px rgba(255,46,136,0); } }
+    /* Bright theme: the four secondary result actions each get their
+       own soft tint + matching hover glow. */
+    #rizz-save-image-btn:hover { box-shadow: 0 10px 24px rgba(2,132,199,0.30); transform: translateY(-1px); }
+    #rizz-before-after-btn:hover { box-shadow: 0 10px 24px rgba(234,88,12,0.30); transform: translateY(-1px); }
+    #rizz-share-link-btn:hover { box-shadow: 0 10px 24px rgba(91,45,240,0.30); transform: translateY(-1px); }
+    #rizz-new-check:hover { box-shadow: 0 10px 24px rgba(219,39,119,0.30); transform: translateY(-1px); }
     /* TicketEx redesign: wider section rhythm — one idea per section
        with big gaps (~80px mobile, ~120px desktop). Custom CSS, not
        Tailwind classes, because tailwind.css is compiled and only
@@ -96,71 +155,84 @@
     main.py-8 { padding-top: 2.5rem; padding-bottom: 4rem; }
     main.space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 3rem; }
     section.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
-    section.rounded-2xl { padding: 2rem; }
+    section.rounded-2xl { padding: 2rem; box-shadow: 0 20px 45px rgba(91,45,240,0.08); }
+    /* Bold pass: the check card gets a rainbow gradient border + a
+       stronger colored shadow so it reads as the hero element. */
+    section.check-card { border: 2px solid transparent; background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(120deg, #5b2df0, #ff2e88, #f46053, #f59e0b, #a3e635, #38bdf8, #5b2df0) border-box; box-shadow: 0 24px 60px rgba(91,45,240,0.18), 0 0 44px rgba(255,46,136,0.16); }
     @media (min-width: 640px) {
       main.sm\:py-12 { padding-top: 4rem; padding-bottom: 4rem; }
       main.space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 4rem; }
       section.sm\:p-8 { padding: 2.5rem; }
     }
+    /* Bright theme: section tints — dilemma lavender, drill sky,
+       guide pink, account mint, history peach; the check section
+       stays white. Inline styles lose to these ID rules. */
+    #dilemma-section { background: #ede9fe !important; }
+    #drill-section { background: #e0f2fe !important; }
+    #guide-section { background: #fce7f3 !important; }
+    #account-section { background: #dcfce7 !important; }
+    #history-section { background: #ffedd5 !important; }
     /* TicketEx redesign: "Say" mascot, fixed bottom-right like
        TicketEx's Tixie. Positioned by this rule; JS sets display. */
     #say-mascot { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 60; flex-direction: column; align-items: flex-end; gap: 6px; }
     /* Card system (1 Dec 2026): floating result screen, TicketEx-style
-       — soft elevation + thin light border, tall vertical rhythm,
-       lime the only accent on the page itself. The elevation is a
-       static shadow, never hover-only, so it reads on phones too.
-       The hero card floats with a 2deg tilt, lifts + flattens on
-       desktop hover, and the whole results block plays a soft
-       entrance (scale + fade + slight bounce) the first time it
-       appears; a blurred glow wash sits behind the hero card so it
-       reads as the hero element. Reduced-motion users get it all
-       flat and still. */
-    .rizz-result-card { border-radius: 1.5rem; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.07); }
+       — soft elevation + thin light border, tall vertical rhythm.
+       The elevation is a static shadow, never hover-only, so it
+       reads on phones too. The hero card floats with a 2deg tilt,
+       lifts + flattens on desktop hover, and the whole results block
+       plays a soft entrance (scale + fade + slight bounce) the first
+       time it appears; a blurred glow wash sits behind the hero card
+       so it reads as the hero element. Reduced-motion users get it
+       all flat and still. Bright theme: white cards, violet/pink
+       glow wash, gradient top bar on the hero. */
+    .rizz-result-card { border-radius: 1.5rem; border: 1px solid #e9e4f8; box-shadow: 0 18px 40px rgba(91,45,240,0.10), inset 0 1px 0 rgba(255,255,255,0.9); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .rizz-result-card:not(.rizz-hero-card):hover { transform: translateY(-2px); box-shadow: 0 22px 48px rgba(91,45,240,0.14), inset 0 1px 0 rgba(255,255,255,0.9); }
     #rizz-results { perspective: 1200px; position: relative; }
-    .rizz-hero-card { position: relative; z-index: 1; transform: rotateX(2deg) rotateZ(-2deg); transform-origin: top center; border-top: 1px solid rgba(212,255,63,0.45); box-shadow: 0 24px 55px rgba(0,0,0,0.55), 0 0 45px rgba(212,255,63,0.12), inset 0 1px 0 rgba(255,255,255,0.07); }
+    .rizz-hero-card { position: relative; z-index: 1; transform: rotateX(2deg) rotateZ(-2deg); transform-origin: top center; border-top: 4px solid transparent; box-shadow: 0 28px 65px rgba(91,45,240,0.24), 0 0 60px rgba(255,46,136,0.24), inset 0 1px 0 rgba(255,255,255,0.9); }
+    .rizz-hero-card::before { content: ""; position: absolute; top: -4px; left: 1.5rem; right: 1.5rem; height: 4px; border-radius: 9999px; background: linear-gradient(90deg, #f46053, #ff2e88, #7c3aed, #38bdf8); }
     @media (hover: hover) and (pointer: fine) {
       .rizz-hero-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
-      .rizz-hero-card:hover { transform: rotateX(0.5deg) rotateZ(-0.5deg) translateY(-6px); box-shadow: 0 30px 65px rgba(0,0,0,0.6), 0 0 55px rgba(212,255,63,0.18), inset 0 1px 0 rgba(255,255,255,0.07); }
+      .rizz-hero-card:hover { transform: rotateX(0.5deg) rotateZ(-0.5deg) translateY(-6px); box-shadow: 0 34px 75px rgba(91,45,240,0.28), 0 0 70px rgba(255,46,136,0.28), inset 0 1px 0 rgba(255,255,255,0.9); }
     }
-    .rizz-results-backdrop { position: absolute; top: -30px; left: -20px; right: -20px; height: 540px; background: radial-gradient(60% 60% at 50% 0%, rgba(212,255,63,0.16), transparent 70%), radial-gradient(50% 50% at 85% 30%, rgba(168,85,247,0.14), transparent 70%); filter: blur(18px); pointer-events: none; z-index: 0; }
+    .rizz-results-backdrop { position: absolute; top: -30px; left: -20px; right: -20px; height: 540px; background: radial-gradient(60% 60% at 50% 0%, rgba(91,45,240,0.28), transparent 70%), radial-gradient(50% 50% at 85% 30%, rgba(255,46,136,0.24), transparent 70%), radial-gradient(40% 40% at 10% 40%, rgba(34,211,238,0.20), transparent 70%); filter: blur(18px); pointer-events: none; z-index: 0; }
     @keyframes cardEnter { 0% { opacity: 0; transform: translateY(14px) scale(0.96); } 60% { opacity: 1; transform: translateY(-2px) scale(1.01); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
     .rizz-results-enter { animation: cardEnter 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
     .rizz-result-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.18em; margin-bottom: 0.5rem; }
-    @media (prefers-reduced-motion: reduce) { .rizz-hero-card { transform: none; } .rizz-results-enter { animation: none; } .history-mini-card { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .rizz-hero-card { transform: none; } .rizz-results-enter { animation: none; } .history-mini-card { transform: none; } .hero-shape { animation: none; } #rizz-check-btn, #shot-check-btn { animation: none; } }
     /* Card system: history as a horizontal row of small floating
        mini cards (TicketEx destination-card style) — same soft
        floating treatment, tap one to reopen the full result. */
     .history-row { display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
-    .history-mini-card { flex: 0 0 250px; scroll-snap-align: start; border-radius: 1.25rem; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); box-shadow: 0 14px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06); transform: perspective(700px) rotateX(1deg); padding: 1rem; color: #fff; }
+    .history-mini-card { flex: 0 0 250px; scroll-snap-align: start; border-radius: 1.25rem; border: 1px solid #e9e4f8; background: #ffffff; box-shadow: 0 14px 30px rgba(91,45,240,0.12), inset 0 1px 0 rgba(255,255,255,0.9); transform: perspective(700px) rotateX(1deg); padding: 1rem; color: #17122b; }
     @media (hover: hover) and (pointer: fine) {
       .history-mini-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-      .history-mini-card:hover { transform: perspective(700px) rotateX(0deg) translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06); }
+      .history-mini-card:hover { transform: perspective(700px) rotateX(0deg) translateY(-3px); box-shadow: 0 20px 40px rgba(91,45,240,0.18), inset 0 1px 0 rgba(255,255,255,0.9); }
     }
   </style>
 </head>
-<body class="min-h-screen rizz-body text-white">
+<body class="min-h-screen rizz-body">
 
 <!-- Header -->
-<header class="sticky top-0 z-50 border-b" style="background: rgba(22,10,46,0.9); backdrop-filter: blur(8px);border-color: rgba(255,255,255,0.1)">
+<header class="sticky top-0 z-50 border-b" style="background: rgba(255,255,255,0.88); backdrop-filter: blur(8px);border-color: #e9e4f8">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4">
     <div class="flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <span class="flex items-center justify-center w-10 h-10 rounded-xl font-bold text-lg leading-none" style="background: #d4ff3f; color: #160a2e;" aria-hidden="true">B</span>
+        <span class="flex items-center justify-center w-10 h-10 rounded-xl font-bold text-lg leading-none" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;" aria-hidden="true">B</span>
         <div>
-          <h1 class="text-xl font-bold text-white">BeforeYouSay</h1>
-          <p class="text-xs font-medium hidden sm:block" style="color: #d4ff3f;">Texting Coach</p>
+          <h1 class="text-xl font-bold">BeforeYouSay</h1>
+          <p class="text-xs font-medium hidden sm:block" style="color: #5b2df0;">Texting Coach</p>
         </div>
       </div>
       <div class="flex items-center space-x-4">
-        <div class="text-sm" style="color: rgba(255,255,255,0.7)">
-          <span id="streak-display" class="font-bold" style="color: #d4ff3f;"></span>
-          <span id="request-count" class="font-bold text-white">0</span>
+        <div class="text-sm" style="color: #4a4364">
+          <span id="streak-display" class="font-bold"></span>
+          <span id="request-count" class="font-bold">0</span>
           <span class="hidden sm:inline"> checks today</span>
         </div>
         <div id="auth-area" class="flex items-center gap-2">
-          <span id="auth-state" class="hidden sm:inline text-sm" style="color: rgba(255,255,255,0.7)">Not signed in</span>
-          <button id="auth-open-btn" class="px-3 py-2.5 rounded-xl text-sm font-semibold transition" style="background: #d4ff3f; color: #160a2e;">Sign in</button>
-          <button id="auth-signout-btn" class="hidden px-3 py-2.5 rounded-xl rizz-ghost border text-sm font-semibold text-white transition" style="border-color: rgba(255,255,255,0.2)">Sign out</button>
+          <span id="auth-state" class="hidden sm:inline text-sm" style="color: #4a4364">Not signed in</span>
+          <button id="auth-open-btn" class="px-3 py-2.5 rounded-xl text-sm font-semibold transition" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Sign in</button>
+          <button id="auth-signout-btn" class="hidden px-3 py-2.5 rounded-xl rizz-ghost border text-sm font-semibold transition" style="border-color: #d9d2f0">Sign out</button>
         </div>
       </div>
     </div>
@@ -170,82 +242,83 @@
 <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
 
   <!-- Hero -->
-  <section class="text-center space-y-4">
-    <h2 id="hero-title" class="text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight">
+  <section class="text-center space-y-4 hero-section">
+    <div class="hero-shapes" aria-hidden="true"><span class="hero-shape hero-shape-1"></span><span class="hero-shape hero-shape-2"></span><span class="hero-shape hero-shape-3"></span><span class="hero-shape hero-shape-4"></span><span class="hero-shape hero-shape-5"></span><span class="hero-shape hero-shape-6"></span><span class="hero-shape hero-shape-7"></span><span class="hero-shape hero-shape-8"></span></div>
+    <h2 id="hero-title" class="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
       Check your <span class="rizz-hero-word">rizz</span> before you send it.
     </h2>
-    <p id="hero-sub" class="text-lg sm:text-xl max-w-lg mx-auto leading-relaxed" style="color: rgba(255,255,255,0.75);">
+    <p id="hero-sub" class="text-lg sm:text-xl max-w-lg mx-auto leading-relaxed" style="color: #453e63;">
       Paste the DM. Get your rizz score, a roast, and three better replies — in seconds.
     </p>
-    <p id="daily-tip" class="text-sm max-w-lg mx-auto" style="color: rgba(255,255,255,0.7);"></p>
+    <p id="daily-tip" class="text-sm max-w-lg mx-auto" style="color: #4a4364;"></p>
   </section>
 
   <!-- Install: add to home screen (PWA) / iOS help. Shown by JS only. -->
-  <div id="install-banner" class="hidden rounded-2xl p-4 border max-w-3xl mx-auto mb-2" style="background: rgba(212,255,63,0.12);border-color: rgba(255,255,255,0.1)">
-    <p class="text-sm font-bold text-white mb-1">Add BeforeYouSay to your home screen</p>
-    <p class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">One tap to check a text — no more opening the browser and pasting.</p>
+  <div id="install-banner" class="hidden rounded-2xl p-4 border max-w-3xl mx-auto mb-2" style="background: linear-gradient(90deg, rgba(91,45,240,0.08), rgba(255,46,136,0.08));border-color: #e9e4f8">
+    <p class="text-sm font-bold mb-1">Add BeforeYouSay to your home screen</p>
+    <p class="text-sm mb-3" style="color: #4a4364;">One tap to check a text — no more opening the browser and pasting.</p>
     <div class="flex gap-2">
-      <button id="install-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Add to Home Screen</button>
-      <button id="install-dismiss-btn" type="button" class="px-4 py-2.5 rounded-xl border text-sm font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Not now</button>
+      <button id="install-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Add to Home Screen</button>
+      <button id="install-dismiss-btn" type="button" class="px-4 py-2.5 rounded-xl border text-sm font-bold" style="background: #f0ebfb; border-color: #d9d2f0">Not now</button>
     </div>
   </div>
-  <div id="ios-install-help" class="hidden rounded-2xl p-4 border max-w-3xl mx-auto mb-2" style="background: rgba(212,255,63,0.12);border-color: rgba(255,255,255,0.1)">
-    <p class="text-sm font-bold text-white mb-1">Add BeforeYouSay to your home screen</p>
-    <p class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">On iPhone: tap Share at the bottom, then "Add to Home Screen". Then it opens like an app.</p>
-    <button id="ios-install-close-btn" type="button" class="px-4 py-2.5 rounded-xl border text-sm font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Got it</button>
+  <div id="ios-install-help" class="hidden rounded-2xl p-4 border max-w-3xl mx-auto mb-2" style="background: linear-gradient(90deg, rgba(91,45,240,0.08), rgba(255,46,136,0.08));border-color: #e9e4f8">
+    <p class="text-sm font-bold mb-1">Add BeforeYouSay to your home screen</p>
+    <p class="text-sm mb-3" style="color: #4a4364;">On iPhone: tap Share at the bottom, then "Add to Home Screen". Then it opens like an app.</p>
+    <button id="ios-install-close-btn" type="button" class="px-4 py-2.5 rounded-xl border text-sm font-bold" style="background: #f0ebfb; border-color: #d9d2f0">Got it</button>
   </div>
 
   <!-- App Card -->
   <!-- Shared result banner (read-only view, shown by JS when #r= is in the URL). -->
-  <div id="shared-banner" class="hidden mb-6 rounded-2xl p-5 border text-center" style="background: rgba(212,255,63,0.1);border-color: rgba(255,255,255,0.1)">
-    <p class="text-sm font-bold text-white mb-1">A friend checked a text before sending it — and shared the result with you</p>
-    <p class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">Pick the reply you'd send below, then try a check of your own. Free, no sign-up, no login needed.</p>
-    <button id="shared-try-btn" type="button" class="px-6 py-3 rounded-xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Try it yourself</button>
+  <div id="shared-banner" class="hidden mb-6 rounded-2xl p-5 border text-center" style="background: linear-gradient(90deg, rgba(91,45,240,0.08), rgba(255,46,136,0.08));border-color: #e9e4f8">
+    <p class="text-sm font-bold mb-1">A friend checked a text before sending it — and shared the result with you</p>
+    <p class="text-sm mb-3" style="color: #4a4364;">Pick the reply you'd send below, then try a check of your own. Free, no sign-up, no login needed.</p>
+    <button id="shared-try-btn" type="button" class="px-6 py-3 rounded-xl text-sm font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Try it yourself</button>
   </div>
-  <div id="shared-vote" class="hidden mb-6 rounded-2xl p-5 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-    <p class="text-sm font-bold text-white mb-1">The verdict: <span id="shared-verdict"></span></p>
-    <h3 class="text-lg font-bold text-white mb-3">Which would you send?</h3>
+  <div id="shared-vote" class="hidden mb-6 rounded-2xl p-5 border max-w-3xl mx-auto" style="background: #ffffff;border-color: #e9e4f8">
+    <p class="text-sm font-bold mb-1">The verdict: <span id="shared-verdict"></span></p>
+    <h3 class="text-lg font-bold mb-3">Which would you send?</h3>
     <div class="space-y-3">
-      <button type="button" id="shared-vote-1" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.2)"></button>
-      <button type="button" id="shared-vote-2" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.2)"></button>
-      <button type="button" id="shared-vote-3" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.2)"></button>
+      <button type="button" id="shared-vote-1" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed" style="background: #ffffff;border-color: #d9d2f0"></button>
+      <button type="button" id="shared-vote-2" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed" style="background: #ffffff;border-color: #d9d2f0"></button>
+      <button type="button" id="shared-vote-3" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed" style="background: #ffffff;border-color: #d9d2f0"></button>
     </div>
-    <p id="shared-vote-status" class="text-sm mt-3" style="color: rgba(255,255,255,0.6);" role="status"></p>
+    <p id="shared-vote-status" class="text-sm mt-3" style="color: #6f6888;" role="status"></p>
   </div>
   <!-- Vote card page (live vote, shown by JS when #/vote/<id> is in the URL). -->
-  <div id="vote-page" class="hidden mb-6 rounded-2xl p-5 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-    <p class="text-sm font-bold text-white mb-1">A friend wants your help picking a reply</p>
-    <p class="text-sm font-bold text-white mb-1">The verdict: <span id="vote-page-verdict"></span></p>
-    <h3 class="text-lg font-bold text-white mb-3">Which would you send?</h3>
-    <p class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">They got three replies from BeforeYouSay — tap the one you'd send. No sign-up needed.</p>
+  <div id="vote-page" class="hidden mb-6 rounded-2xl p-5 border max-w-3xl mx-auto" style="background: #ffffff;border-color: #e9e4f8">
+    <p class="text-sm font-bold mb-1">A friend wants your help picking a reply</p>
+    <p class="text-sm font-bold mb-1">The verdict: <span id="vote-page-verdict"></span></p>
+    <h3 class="text-lg font-bold mb-3">Which would you send?</h3>
+    <p class="text-sm mb-3" style="color: #4a4364;">They got three replies from BeforeYouSay — tap the one you'd send. No sign-up needed.</p>
     <div class="space-y-3">
-      <button type="button" id="vote-page-1" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed whitespace-pre-wrap" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.2)"></button>
-      <button type="button" id="vote-page-2" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed whitespace-pre-wrap" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.2)"></button>
-      <button type="button" id="vote-page-3" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed whitespace-pre-wrap" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.2)"></button>
+      <button type="button" id="vote-page-1" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed whitespace-pre-wrap" style="background: #ffffff;border-color: #d9d2f0"></button>
+      <button type="button" id="vote-page-2" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed whitespace-pre-wrap" style="background: #ffffff;border-color: #d9d2f0"></button>
+      <button type="button" id="vote-page-3" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed whitespace-pre-wrap" style="background: #ffffff;border-color: #d9d2f0"></button>
     </div>
-    <p id="vote-page-picked" class="hidden text-sm font-bold text-white mt-3 mb-1">Here's what people picked</p>
-    <p id="vote-page-counts" class="text-sm mt-3" style="color: rgba(255,255,255,0.6);" role="status"></p>
-    <p id="vote-page-status" class="text-sm mt-2" style="color: rgba(255,255,255,0.6);" role="status"></p>
-    <button id="vote-page-try-btn" type="button" class="mt-4 px-6 py-3 rounded-xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Try it yourself</button>
+    <p id="vote-page-picked" class="hidden text-sm font-bold mt-3 mb-1">Here's what people picked</p>
+    <p id="vote-page-counts" class="text-sm mt-3" style="color: #6f6888;" role="status"></p>
+    <p id="vote-page-status" class="text-sm mt-2" style="color: #6f6888;" role="status"></p>
+    <button id="vote-page-try-btn" type="button" class="mt-4 px-6 py-3 rounded-xl text-sm font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Try it yourself</button>
   </div>
   <!-- Friend pass page (claim page, shown by JS when #/pass/<id> is in the URL). -->
-  <div id="pass-page" class="hidden mb-6 rounded-2xl p-5 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-    <p class="text-sm font-bold text-white mb-1">A friend sent you a friend pass</p>
-    <h3 class="text-lg font-bold text-white mb-3">3 free checks for today</h3>
-    <p class="text-sm mb-4" style="color: rgba(255,255,255,0.7);">Claim them and you both get 3 more checks today.</p>
-    <button id="pass-claim-btn" type="button" class="w-full py-4 px-6 rounded-2xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Claim 3 free checks</button>
-    <p id="pass-page-status" class="text-sm mt-3" style="color: rgba(255,255,255,0.6);" role="status"></p>
-    <button id="pass-page-try-btn" type="button" class="mt-4 px-6 py-3 rounded-xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Try it yourself</button>
+  <div id="pass-page" class="hidden mb-6 rounded-2xl p-5 border max-w-3xl mx-auto" style="background: #ffffff;border-color: #e9e4f8">
+    <p class="text-sm font-bold mb-1">A friend sent you a friend pass</p>
+    <h3 class="text-lg font-bold mb-3">3 free checks for today</h3>
+    <p class="text-sm mb-4" style="color: #4a4364;">Claim them and you both get 3 more checks today.</p>
+    <button id="pass-claim-btn" type="button" class="w-full py-4 px-6 rounded-2xl text-sm font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Claim 3 free checks</button>
+    <p id="pass-page-status" class="text-sm mt-3" style="color: #6f6888;" role="status"></p>
+    <button id="pass-page-try-btn" type="button" class="mt-4 px-6 py-3 rounded-xl text-sm font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Try it yourself</button>
   </div>
-  <section class="rounded-2xl p-6 sm:p-10 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
+  <section class="rounded-2xl p-6 sm:p-10 border max-w-3xl mx-auto check-card">
 
     <!-- Keyword pages batch 1: tool-first guide header. Shown only on a
          tool-first guide page (#/<slug> with toolFirst) — the page title
          and intro sit above the check tool, which is already prefilled
          to the guide's mode. Hidden everywhere else. -->
     <div id="guide-hero" class="hidden mb-6">
-      <h2 id="guide-hero-title" class="text-2xl sm:text-3xl font-bold text-white leading-tight mb-2"></h2>
-      <p id="guide-hero-intro" class="text-base leading-relaxed" style="color: rgba(255,255,255,0.8);"></p>
+      <h2 id="guide-hero-title" class="text-2xl sm:text-3xl font-bold leading-tight mb-2"></h2>
+      <p id="guide-hero-intro" class="text-base leading-relaxed" style="color: #4a4364;"></p>
     </div>
 
     <!-- Evolve 2027: two tabs — paste a text, or check a screenshot. One
@@ -270,19 +343,19 @@
         <button type="button" data-mode="deescalate" class="mode-btn">De-escalate a fight</button>
         <button type="button" data-mode="roast" class="mode-btn">Roast my typing</button>
       </div>
-      <p class="mb-4"><a href="#guides" class="text-sm font-bold" style="color: #d4ff3f;">Common situations — browse the guides ↓</a></p>
+      <p class="mb-4"><a href="#guides" class="text-sm font-bold" style="color: #5b2df0;">Common situations — browse the guides ↓</a></p>
       <div class="flex flex-wrap items-center gap-2 mb-4">
-        <label for="person-picker" class="text-sm font-bold text-white">Who is this for?</label>
-        <select id="person-picker" class="py-2 px-3 rounded-xl border text-sm font-bold text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></select>
-        <button id="people-manage-btn" type="button" class="px-3 py-2.5 rounded-xl border text-xs font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">People</button>
+        <label for="person-picker" class="text-sm font-bold">Who is this for?</label>
+        <select id="person-picker" class="py-2 px-3 rounded-xl border text-sm font-bold" style="background: #faf9ff;border-color: #d9d2f0"></select>
+        <button id="people-manage-btn" type="button" class="px-3 py-2.5 rounded-xl border text-xs font-bold" style="background: #f0ebfb; border-color: #d9d2f0">People</button>
       </div>
-      <div id="people-panel" class="hidden mb-4 p-4 rounded-2xl border" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.1)">
+      <div id="people-panel" class="hidden mb-4 p-4 rounded-2xl border" style="background: #f6f2ff;border-color: #e9e4f8">
         <p class="rizz-eyebrow">Profiles</p>
-        <p class="text-sm font-bold text-white mb-1">Your people</p>
-        <p class="text-xs mb-3" style="color: rgba(255,255,255,0.6);">Profiles sync to your account when you're signed in. Delete everything removes them from the cloud too.</p>
+        <p class="text-sm font-bold mb-1">Your people</p>
+        <p class="text-xs mb-3" style="color: #6f6888;">Profiles sync to your account when you're signed in. Delete everything removes them from the cloud too.</p>
         <div class="space-y-3 mb-3">
-          <input id="person-name" type="text" maxlength="60" placeholder="Name — e.g. Sarah" class="w-full p-3 rounded-xl border text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)">
-          <select id="person-relationship" class="w-full p-3 rounded-xl border text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)">
+          <input id="person-name" type="text" maxlength="60" placeholder="Name — e.g. Sarah" class="w-full p-3 rounded-xl border text-sm" style="background: #faf9ff;border-color: #d9d2f0">
+          <select id="person-relationship" class="w-full p-3 rounded-xl border text-sm" style="background: #faf9ff;border-color: #d9d2f0">
             <option value="Hinge match">Hinge match</option>
             <option value="crush">crush</option>
             <option value="boss">boss</option>
@@ -291,38 +364,38 @@
             <option value="family">family</option>
             <option value="other">other</option>
           </select>
-          <textarea id="person-notes" rows="2" maxlength="500" placeholder="Notes — e.g. dry texter, hates excuses, we met on Hinge" class="w-full p-3 rounded-xl border text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></textarea>
+          <textarea id="person-notes" rows="2" maxlength="500" placeholder="Notes — e.g. dry texter, hates excuses, we met on Hinge" class="w-full p-3 rounded-xl border text-sm" style="background: #faf9ff;border-color: #d9d2f0"></textarea>
         </div>
         <div class="flex gap-2 mb-3">
-          <button id="person-save-btn" type="button" class="flex-1 py-3 rounded-xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Add person</button>
-          <button id="person-cancel-edit-btn" type="button" class="hidden px-4 py-3 rounded-xl border text-sm font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Cancel</button>
+          <button id="person-save-btn" type="button" class="flex-1 py-3 rounded-xl text-sm font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Add person</button>
+          <button id="person-cancel-edit-btn" type="button" class="hidden px-4 py-3 rounded-xl border text-sm font-bold" style="background: #f0ebfb; border-color: #d9d2f0">Cancel</button>
         </div>
         <div id="people-list" class="space-y-3"></div>
-        <p id="person-form-status" class="text-sm mt-2" style="color: rgba(255,255,255,0.6);" role="status"></p>
+        <p id="person-form-status" class="text-sm mt-2" style="color: #6f6888;" role="status"></p>
       </div>
-      <h3 id="mode-title" class="text-lg font-bold text-white mb-1">Rizz Check</h3>
-      <p id="mode-intro" class="text-sm mb-4" style="color: rgba(255,255,255,0.7);">Paste the DM or text you're about to send. We score the rizz, roast it (gently), and write you three better replies.</p>
+      <h3 id="mode-title" class="text-lg font-bold mb-1">Rizz Check</h3>
+      <p id="mode-intro" class="text-sm mb-4" style="color: #4a4364;">Paste the DM or text you're about to send. We score the rizz, roast it (gently), and write you three better replies.</p>
       <div class="space-y-3 mb-6">
         <div>
-          <label id="rizz-text-label" for="rizz-text" class="block text-sm font-bold text-white mb-1">Your DM</label>
-          <textarea id="rizz-text" placeholder="Paste the text here… e.g. hey, what are you up to" rows="4" maxlength="500" class="w-full p-5 rounded-2xl border rizz-input focus:outline-none focus:ring-4 resize-none font-medium text-base transition-all duration-200 text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></textarea>
-          <div class="flex justify-end px-1"><span class="text-sm font-medium"><span id="rizz-text-char-count">0</span><span style="color: rgba(255,255,255,0.5);"> / 500</span></span></div>
+          <label id="rizz-text-label" for="rizz-text" class="block text-sm font-bold mb-1">Your DM</label>
+          <textarea id="rizz-text" placeholder="Paste the text here… e.g. hey, what are you up to" rows="4" maxlength="500" class="w-full p-5 rounded-2xl border rizz-input focus:outline-none focus:ring-4 resize-none font-medium text-base transition-all duration-200" style="background: #faf9ff;border-color: #d9d2f0"></textarea>
+          <div class="flex justify-end px-1"><span class="text-sm font-medium"><span id="rizz-text-char-count">0</span><span style="color: #8a84a3;"> / 500</span></span></div>
         </div>
         <div id="sound-like-me-wrap">
-          <button id="sound-like-me-toggle" type="button" aria-expanded="false" class="text-sm font-bold px-1 py-1" style="color: rgba(255,255,255,0.8);">Sound like me (optional) — make replies sound like you ▾</button>
+          <button id="sound-like-me-toggle" type="button" aria-expanded="false" class="text-sm font-bold px-1 py-1" style="color: #4a4364;">Sound like me (optional) — make replies sound like you ▾</button>
           <div id="sound-like-me-fields" class="hidden space-y-3 mt-2">
             <div>
-              <label for="style-sample" class="block text-sm font-bold text-white mb-1">How I usually text (optional)</label>
-              <input id="style-sample" type="text" maxlength="280" placeholder="lowercase, short, lots of lol" class="w-full p-3 rounded-xl border rizz-input focus:outline-none text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)">
+              <label for="style-sample" class="block text-sm font-bold mb-1">How I usually text (optional)</label>
+              <input id="style-sample" type="text" maxlength="280" placeholder="lowercase, short, lots of lol" class="w-full p-3 rounded-xl border rizz-input focus:outline-none text-sm" style="background: #faf9ff;border-color: #d9d2f0">
             </div>
             <div>
-              <label for="style-examples" class="block text-sm font-bold text-white mb-1">Texts you actually sent (optional)</label>
-              <textarea id="style-examples" rows="2" maxlength="500" placeholder="Paste 2-3 texts you actually sent, one per line — this teaches your voice better than a description." class="w-full p-3 rounded-xl border rizz-input focus:outline-none text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></textarea>
+              <label for="style-examples" class="block text-sm font-bold mb-1">Texts you actually sent (optional)</label>
+              <textarea id="style-examples" rows="2" maxlength="500" placeholder="Paste 2-3 texts you actually sent, one per line — this teaches your voice better than a description." class="w-full p-3 rounded-xl border rizz-input focus:outline-none text-sm" style="background: #faf9ff;border-color: #d9d2f0"></textarea>
             </div>
           </div>
         </div>
-        <span id="rizz-error-msg" class="hidden text-sm font-medium border px-4 py-2 rounded-xl" style="color: #fca5a5; background: rgba(239,68,68,0.1); border-color: rgba(248,113,113,0.3)"></span>
-        <button id="rizz-check-btn" type="button" class="w-full font-bold py-4 px-8 rounded-2xl text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" style="background: #d4ff3f; color: #160a2e;" disabled>
+        <span id="rizz-error-msg" class="hidden text-sm font-medium border px-4 py-2 rounded-xl" style="color: #dc2626; background: #fef2f2; border-color: #fecaca"></span>
+        <button id="rizz-check-btn" type="button" class="w-full font-bold py-4 px-8 rounded-2xl text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;" disabled>
           <span id="rizz-btn-text">Paste a DM first</span>
           <span id="rizz-loading-spinner" class="hidden items-center justify-center gap-2">
             <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
@@ -330,14 +403,14 @@
           </span>
           <span aria-hidden="true">→</span>
         </button>
-        <p id="rizz-status" class="text-sm" style="color: rgba(255,255,255,0.6);" role="status"></p>
+        <p id="rizz-status" class="text-sm" style="color: #6f6888;" role="status"></p>
       </div>
     </div>
 
     <!-- Screenshot check: paste, drag-and-drop, or pick a file -->
     <div id="panel-shot" class="hidden">
-      <h3 class="text-lg font-bold text-white mb-1">Screenshot check</h3>
-      <p class="text-sm mb-4" style="color: rgba(255,255,255,0.7);">Screenshot the conversation, drop it here, and we'll read the vibe and write your next reply. The screenshot is read once and never stored.</p>
+      <h3 class="text-lg font-bold mb-1">Screenshot check</h3>
+      <p class="text-sm mb-4" style="color: #4a4364;">Screenshot the conversation, drop it here, and we'll read the vibe and write your next reply. The screenshot is read once and never stored.</p>
       <div id="shot-mode-picker" class="mode-scroll flex gap-2 mb-4">
         <button type="button" data-mode="rizz" class="mode-btn active">Rizz Check</button>
         <button type="button" data-mode="reply" class="mode-btn">What do I say back?</button>
@@ -352,23 +425,23 @@
       </div>
       <div class="space-y-3 mb-6">
         <div id="shot-dropzone" class="shot-dropzone" tabindex="0" role="button" aria-label="Upload a screenshot">
-          <p class="text-white font-bold mb-1">Drop your screenshot here, paste it, or tap to pick one</p>
-          <p class="text-sm" style="color: rgba(255,255,255,0.6);">JPEG, PNG or WebP, up to 2MB</p>
+          <p class="font-bold mb-1">Drop your screenshot here, paste it, or tap to pick one</p>
+          <p class="text-sm" style="color: #6f6888;">JPEG, PNG or WebP, up to 2MB</p>
           <input id="shot-file" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
         </div>
         <div id="shot-preview-wrap" class="hidden">
           <img id="shot-preview" class="shot-preview" alt="Your screenshot preview">
           <div class="flex items-center justify-between gap-2 mt-2">
-            <p id="shot-file-info" class="text-sm" style="color: rgba(255,255,255,0.7);"></p>
-            <button id="shot-remove-btn" type="button" class="px-3 py-2.5 rounded-xl border text-xs font-bold rizz-muted-danger" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Remove</button>
+            <p id="shot-file-info" class="text-sm" style="color: #4a4364;"></p>
+            <button id="shot-remove-btn" type="button" class="px-3 py-2.5 rounded-xl border text-xs font-bold rizz-muted-danger" style="background: #f0ebfb; border-color: #d9d2f0">Remove</button>
           </div>
         </div>
-        <span id="shot-error-msg" class="hidden text-sm font-medium border px-4 py-2 rounded-xl" style="color: #fca5a5; background: rgba(239,68,68,0.1); border-color: rgba(248,113,113,0.3)"></span>
-        <button id="shot-check-btn" type="button" class="w-full font-bold py-4 px-8 rounded-2xl text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" style="background: #d4ff3f; color: #160a2e;" disabled>
+        <span id="shot-error-msg" class="hidden text-sm font-medium border px-4 py-2 rounded-xl" style="color: #dc2626; background: #fef2f2; border-color: #fecaca"></span>
+        <button id="shot-check-btn" type="button" class="w-full font-bold py-4 px-8 rounded-2xl text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;" disabled>
           <span id="shot-btn-text">Add a screenshot first</span>
           <span aria-hidden="true">→</span>
         </button>
-        <p id="shot-status" class="text-sm" style="color: rgba(255,255,255,0.6);" role="status"></p>
+        <p id="shot-status" class="text-sm" style="color: #6f6888;" role="status"></p>
       </div>
     </div>
 
@@ -378,322 +451,322 @@
       <!-- Rizz results -->
       <div id="rizz-results" class="hidden space-y-5 fade-in">
         <div class="rizz-results-backdrop" aria-hidden="true"></div>
-        <div class="rizz-result-card rizz-hero-card p-6 rounded-2xl border text-center" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.1)">
+        <div class="rizz-result-card rizz-hero-card p-6 rounded-2xl border text-center" style="background: #ffffff;border-color: #e9e4f8">
           <p class="rizz-eyebrow">Your result</p>
           <p id="rizz-verdict" class="verdict-badge verdict-tweak mb-4">—</p>
           <div class="rizz-score-ring mx-auto rounded-full" id="rizz-score-ring" style="--score: 0; width: 10rem; height: 10rem;padding: 0.5rem">
-            <div class="w-full rounded-full flex flex-col items-center justify-center" style="background: #1e0b3d;height: 100%">
-              <span id="rizz-score" class="font-bold text-white leading-none" style="font-size: 2.25rem;">0</span>
-              <span class="text-xs font-bold uppercase tracking-wider" style="color: rgba(255,255,255,0.6);">/ 100</span>
+            <div class="w-full rounded-full flex flex-col items-center justify-center" style="background: #ffffff;height: 100%">
+              <span id="rizz-score" class="font-bold leading-none" style="font-size: 2.25rem;">0</span>
+              <span class="text-xs font-bold uppercase tracking-wider" style="color: #6f6888;">/ 100</span>
             </div>
           </div>
-          <p id="rizz-label" class="mt-4 inline-block px-4 py-2 rounded-full text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Smooth</p>
-          <p id="rizz-lands" class="mt-3 text-sm leading-relaxed" style="color: rgba(255,255,255,0.8);"></p>
-          <p id="rizz-dont-send" class="hidden mt-2 text-sm font-bold leading-relaxed px-4 py-2 rounded-xl" style="color: #fecaca; background: rgba(239,68,68,0.15);"></p>
+          <p id="rizz-label" class="mt-4 inline-block px-4 py-2 rounded-full text-sm font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Smooth</p>
+          <p id="rizz-lands" class="mt-3 text-sm leading-relaxed" style="color: #4a4364;"></p>
+          <p id="rizz-dont-send" class="hidden mt-2 text-sm font-bold leading-relaxed px-4 py-2 rounded-xl" style="color: #b91c1c; background: #fef2f2;"></p>
         </div>
-        <div class="rizz-result-card p-5 rounded-2xl border" style="background: rgba(255,46,136,0.12);border-color: rgba(255,255,255,0.1)">
-          <p id="rizz-roast-heading" class="rizz-result-label" style="color: #ff7ab8;">The roast</p>
-          <p id="rizz-roast" class="text-white leading-relaxed"></p>
+        <div class="rizz-result-card p-5 rounded-2xl border" style="background: rgba(255,46,136,0.08);border-color: #f6d3e4">
+          <p id="rizz-roast-heading" class="rizz-result-label" style="color: #e0218a;">The roast</p>
+          <p id="rizz-roast" class="leading-relaxed"></p>
         </div>
-        <div class="rizz-result-card p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-          <p class="rizz-result-label" style="color: rgba(255,255,255,0.6);">What it actually signals</p>
-          <p id="rizz-signal" class="text-white leading-relaxed"></p>
+        <div class="rizz-result-card p-5 rounded-2xl border" style="background: #ffffff;border-color: #e9e4f8">
+          <p class="rizz-result-label" style="color: #6f6888;">What it actually signals</p>
+          <p id="rizz-signal" class="leading-relaxed"></p>
         </div>
-        <div class="rizz-result-card p-5 rounded-2xl border" style="background: rgba(212,255,63,0.1);border-color: rgba(255,255,255,0.1)">
-          <p class="rizz-result-label" style="color: #d4ff3f;">Next time</p>
-          <p id="rizz-tip" class="text-white leading-relaxed"></p>
+        <div class="rizz-result-card p-5 rounded-2xl border" style="background: rgba(163,230,53,0.16);border-color: #dcecc0">
+          <p class="rizz-result-label" style="color: #4d7c0f;">Next time</p>
+          <p id="rizz-tip" class="leading-relaxed"></p>
         </div>
         <div>
-          <p id="rizz-reply-label-1" class="rizz-result-label" style="color: rgba(255,255,255,0.6);">Smooth</p>
-          <div class="rizz-result-card relative p-5 rounded-2xl" style="background: #d4ff3f; color: #160a2e;">
+          <p id="rizz-reply-label-1" class="rizz-result-label" style="color: #6f6888;">Smooth</p>
+          <div class="rizz-result-card relative p-5 rounded-2xl" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">
             <p id="rizz-reply-smooth" class="whitespace-pre-wrap leading-relaxed text-base pr-16 font-medium"></p>
-            <button onclick="copyText('rizz-reply-smooth', this)" class="copy-btn absolute top-3 right-3 text-xs font-bold px-3 py-2.5 rounded-lg" style="background: rgba(22,10,46,0.15); color: #160a2e;">Copy</button>
+            <button onclick="copyText('rizz-reply-smooth', this)" class="copy-btn absolute top-3 right-3 text-xs font-bold px-3 py-2.5 rounded-lg" style="background: rgba(255,255,255,0.25); color: #fff;">Copy</button>
           </div>
         </div>
         <div>
-          <p id="rizz-reply-label-2" class="rizz-result-label" style="color: rgba(255,255,255,0.6);">Funny</p>
-          <div class="rizz-result-card relative p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-            <p id="rizz-reply-funny" class="whitespace-pre-wrap leading-relaxed text-base pr-16 text-white"></p>
-            <button onclick="copyText('rizz-reply-funny', this)" class="copy-btn absolute top-3 right-3 rizz-ghost text-white text-xs font-bold px-3 py-2.5 rounded-lg">Copy</button>
+          <p id="rizz-reply-label-2" class="rizz-result-label" style="color: #6f6888;">Funny</p>
+          <div class="rizz-result-card relative p-5 rounded-2xl border" style="background: #ffffff;border-color: #e9e4f8">
+            <p id="rizz-reply-funny" class="whitespace-pre-wrap leading-relaxed text-base pr-16"></p>
+            <button onclick="copyText('rizz-reply-funny', this)" class="copy-btn absolute top-3 right-3 rizz-ghost text-xs font-bold px-3 py-2.5 rounded-lg">Copy</button>
           </div>
         </div>
         <div>
-          <p id="rizz-reply-label-3" class="rizz-result-label" style="color: rgba(255,255,255,0.6);">Chill</p>
-          <div class="rizz-result-card relative p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-            <p id="rizz-reply-chill" class="whitespace-pre-wrap leading-relaxed text-base pr-16 text-white"></p>
-            <button onclick="copyText('rizz-reply-chill', this)" class="copy-btn absolute top-3 right-3 rizz-ghost text-white text-xs font-bold px-3 py-2.5 rounded-lg">Copy</button>
+          <p id="rizz-reply-label-3" class="rizz-result-label" style="color: #6f6888;">Chill</p>
+          <div class="rizz-result-card relative p-5 rounded-2xl border" style="background: #ffffff;border-color: #e9e4f8">
+            <p id="rizz-reply-chill" class="whitespace-pre-wrap leading-relaxed text-base pr-16"></p>
+            <button onclick="copyText('rizz-reply-chill', this)" class="copy-btn absolute top-3 right-3 rizz-ghost text-xs font-bold px-3 py-2.5 rounded-lg">Copy</button>
           </div>
         </div>
         <div class="pt-1">
-          <button id="rizz-copy-all-btn" type="button" class="w-full py-3 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Copy all three replies</button>
+          <button id="rizz-copy-all-btn" type="button" class="w-full py-3 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #f0ebfb; border-color: #d9d2f0">Copy all three replies</button>
         </div>
         <div id="rizz-sent-wrap" class="pt-2">
-          <button id="rizz-sent-btn" type="button" class="w-full py-3 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">I sent it</button>
+          <button id="rizz-sent-btn" type="button" class="w-full py-3 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #f0ebfb; border-color: #d9d2f0">I sent it</button>
           <div id="rizz-outcome-btns" class="hidden">
-            <p class="text-xs font-bold uppercase tracking-wider mb-2" style="color: rgba(255,255,255,0.6);">What happened?</p>
+            <p class="text-xs font-bold uppercase tracking-wider mb-2" style="color: #6f6888;">What happened?</p>
             <div class="flex flex-wrap gap-2">
               <button type="button" data-outcome="warm" class="outcome-btn">They replied warm</button>
               <button type="button" data-outcome="cold" class="outcome-btn">They replied cold</button>
               <button type="button" data-outcome="nothing" class="outcome-btn">Nothing yet</button>
               <button type="button" data-outcome="plans" class="outcome-btn">We made plans</button>
             </div>
-            <p id="rizz-outcome-status" class="text-sm mt-2" style="color: rgba(255,255,255,0.6);" role="status"></p>
+            <p id="rizz-outcome-status" class="text-sm mt-2" style="color: #6f6888;" role="status"></p>
           </div>
         </div>
         <div id="rizz-actions" class="flex flex-col sm:flex-row gap-3 pt-2">
-          <button id="rizz-copy-result-btn" type="button" class="flex-1 font-bold py-4 px-6 rounded-2xl transition-all duration-200" style="background: #d4ff3f; color: #160a2e;">Copy result for TikTok</button>
-          <button id="rizz-save-image-btn" type="button" class="flex-1 py-4 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Save as image</button>
-          <button id="rizz-before-after-btn" type="button" class="flex-1 py-4 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Before / After</button>
-          <button id="rizz-share-link-btn" type="button" class="flex-1 py-4 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Share this result</button>
-          <button id="rizz-new-check" type="button" class="flex-1 py-4 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Check another DM</button>
+          <button id="rizz-copy-result-btn" type="button" class="flex-1 font-bold py-4 px-6 rounded-2xl transition-all duration-200" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Copy result for TikTok</button>
+          <button id="rizz-save-image-btn" type="button" class="flex-1 py-4 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #f0f9ff; border-color: #bae6fd; color: #0284c7">Save as image</button>
+          <button id="rizz-before-after-btn" type="button" class="flex-1 py-4 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #fff7ed; border-color: #fed7aa; color: #ea580c">Before / After</button>
+          <button id="rizz-share-link-btn" type="button" class="flex-1 py-4 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #f5f3ff; border-color: #ddd6fe; color: #5b2df0">Share this result</button>
+          <button id="rizz-new-check" type="button" class="flex-1 py-4 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #fdf2f8; border-color: #fbcfe8; color: #db2777">Check another DM</button>
         </div>
-        <p class="text-sm text-center"><button id="rizz-copy-link-btn" type="button" class="font-bold underline" style="color: rgba(255,255,255,0.7);">Copy result link</button></p>
-        <p id="rizz-share-link-status" class="text-sm text-center" style="color: rgba(255,255,255,0.6);" role="status"></p>
+        <p class="text-sm text-center"><button id="rizz-copy-link-btn" type="button" class="font-bold underline" style="color: #4a4364;">Copy result link</button></p>
+        <p id="rizz-share-link-status" class="text-sm text-center" style="color: #6f6888;" role="status"></p>
         <!-- Share a vote: turn this result into a link anyone can vote on. -->
         <div id="vote-create-block" class="pt-2 space-y-3">
-          <button id="vote-create-btn" type="button" class="w-full py-3 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Create vote link</button>
-          <p id="vote-create-status" class="text-sm text-center" style="color: rgba(255,255,255,0.6);" role="status"></p>
+          <button id="vote-create-btn" type="button" class="w-full py-3 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #f0ebfb; border-color: #d9d2f0">Create vote link</button>
+          <p id="vote-create-status" class="text-sm text-center" style="color: #6f6888;" role="status"></p>
           <div id="vote-link-wrap" class="hidden flex gap-2">
-            <p id="vote-link-text" class="flex-1 text-sm p-3 rounded-xl border text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2);word-break: break-all;"></p>
-            <button id="vote-link-copy-btn" type="button" class="px-4 py-3 rounded-xl border text-sm font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Copy</button>
+            <p id="vote-link-text" class="flex-1 text-sm p-3 rounded-xl border" style="background: #ffffff;border-color: #d9d2f0;word-break: break-all;"></p>
+            <button id="vote-link-copy-btn" type="button" class="px-4 py-3 rounded-xl border text-sm font-bold" style="background: #f0ebfb; border-color: #d9d2f0">Copy</button>
           </div>
         </div>
         <!-- Send a friend pass: one pass a day, you both get 3 more checks today when they claim it. -->
         <div id="pass-create-block" class="pt-2 space-y-3">
-          <button id="pass-create-btn" type="button" class="w-full py-3 px-6 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Send a friend pass</button>
-          <p id="pass-create-status" class="text-sm text-center" style="color: rgba(255,255,255,0.6);" role="status"></p>
+          <button id="pass-create-btn" type="button" class="w-full py-3 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #f0ebfb; border-color: #d9d2f0">Send a friend pass</button>
+          <p id="pass-create-status" class="text-sm text-center" style="color: #6f6888;" role="status"></p>
           <div id="pass-link-wrap" class="hidden flex gap-2">
-            <p id="pass-link-text" class="flex-1 text-sm p-3 rounded-xl border text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2);word-break: break-all;"></p>
-            <button id="pass-link-copy-btn" type="button" class="px-4 py-3 rounded-xl border text-sm font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Copy</button>
+            <p id="pass-link-text" class="flex-1 text-sm p-3 rounded-xl border" style="background: #ffffff;border-color: #d9d2f0;word-break: break-all;"></p>
+            <button id="pass-link-copy-btn" type="button" class="px-4 py-3 rounded-xl border text-sm font-bold" style="background: #f0ebfb; border-color: #d9d2f0">Copy</button>
           </div>
         </div>
-        <p id="rizz-copy-status" class="text-sm text-center" style="color: rgba(255,255,255,0.6);" role="status"></p>
-        <p id="rizz-share-status" class="text-sm text-center" style="color: rgba(255,255,255,0.6);" role="status"></p>
-        <p class="text-sm text-center" style="color: rgba(255,255,255,0.6);">AI helps you find the words. You send them.</p>
+        <p id="rizz-copy-status" class="text-sm text-center" style="color: #6f6888;" role="status"></p>
+        <p id="rizz-share-status" class="text-sm text-center" style="color: #6f6888;" role="status"></p>
+        <p class="text-sm text-center" style="color: #6f6888;">AI helps you find the words. You send them.</p>
       </div>
 
     <!-- Skeleton Loader -->
     <div id="skeleton" class="hidden space-y-5">
-      <div class="h-20 rounded-2xl animate-pulse" style="background: rgba(255,255,255,0.1)"></div>
+      <div class="h-20 rounded-2xl animate-pulse" style="background: #f0ebfb"></div>
       <div class="grid md:grid-cols-2 gap-4">
-        <div class="h-36 rounded-2xl animate-pulse" style="background: rgba(255,255,255,0.1)"></div>
-        <div class="h-36 rounded-2xl animate-pulse" style="background: rgba(255,255,255,0.1)"></div>
+        <div class="h-36 rounded-2xl animate-pulse" style="background: #f0ebfb"></div>
+        <div class="h-36 rounded-2xl animate-pulse" style="background: #f0ebfb"></div>
       </div>
-      <div class="h-28 rounded-2xl animate-pulse" style="background: rgba(255,255,255,0.1)"></div>
-      <div class="h-24 rounded-2xl animate-pulse" style="background: rgba(255,255,255,0.1)"></div>
+      <div class="h-28 rounded-2xl animate-pulse" style="background: #f0ebfb"></div>
+      <div class="h-24 rounded-2xl animate-pulse" style="background: #f0ebfb"></div>
     </div>
 
     <!-- Legacy viewer: history items saved before the Rizz update (old
          consumer checks and HR checks) open here, from their stored text
          — their old UIs are gone, so there is nowhere else to show them. -->
     <div id="legacy-result" class="hidden space-y-5 fade-in">
-      <div class="p-5 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-        <p class="text-xs font-bold uppercase tracking-wider mb-2" style="color: rgba(255,255,255,0.6);">Saved check from before the Rizz update</p>
-        <p id="legacy-result-text" class="text-white leading-relaxed whitespace-pre-wrap"></p>
+      <div class="p-5 rounded-2xl border" style="background: #ffffff;border-color: #e9e4f8">
+        <p class="text-xs font-bold uppercase tracking-wider mb-2" style="color: #6f6888;">Saved check from before the Rizz update</p>
+        <p id="legacy-result-text" class="leading-relaxed whitespace-pre-wrap"></p>
       </div>
-      <p id="legacy-result-best" class="hidden text-sm leading-relaxed" style="color: rgba(255,255,255,0.7);"></p>
-      <button id="legacy-result-close" type="button" class="px-6 py-4 border text-white font-bold rounded-2xl transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Close</button>
+      <p id="legacy-result-best" class="hidden text-sm leading-relaxed" style="color: #4a4364;"></p>
+      <button id="legacy-result-close" type="button" class="px-6 py-4 border font-bold rounded-2xl transition-all duration-200" style="background: #f0ebfb; border-color: #d9d2f0">Close</button>
     </div>
 
     <!-- Empty State -->
     <div id="empty-state" class="text-center py-16 space-y-4">
-      <span class="flex items-center justify-center w-20 h-20 mx-auto rounded-2xl font-bold text-4xl" style="background: #d4ff3f; color: #160a2e;" aria-hidden="true">B</span>
-      <h3 class="text-xl font-bold text-white">Ready to check</h3>
-      <p class="max-w-sm mx-auto" style="color: rgba(255,255,255,0.7);">Paste the DM you're about to send — we'll give you a verdict (send it, tweak it, wait, or don't send it) and three better replies.</p>
+      <span class="flex items-center justify-center w-20 h-20 mx-auto rounded-2xl font-bold text-4xl" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;" aria-hidden="true">B</span>
+      <h3 class="text-xl font-bold">Paste it. We'll make it land.</h3>
+      <p class="max-w-sm mx-auto" style="color: #4a4364;">Drop the DM you're about to send — we'll roast it (gently), score it, and hand you three replies that actually land.</p>
     </div>
   </section>
 
 
   <!-- Daily Dilemma: one practice scenario a day. -->
-  <section id="dilemma-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
+  <section id="dilemma-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: #ffffff;border-color: #e9e4f8">
     <p class="rizz-eyebrow">Daily practice</p>
-    <h3 class="text-lg font-bold text-white mb-1">Today's dilemma</h3>
-    <p id="dilemma-number" class="text-xs font-bold uppercase tracking-wider mb-2" style="color: #d4ff3f;"></p>
-    <p id="dilemma-scenario" class="text-white leading-relaxed mb-4"></p>
-    <p class="text-sm font-bold text-white mb-2">Pick the reply you would actually send:</p>
+    <h3 class="text-lg font-bold mb-1">Today's dilemma</h3>
+    <p id="dilemma-number" class="text-xs font-bold uppercase tracking-wider mb-2" style="color: #5b2df0;"></p>
+    <p id="dilemma-scenario" class="leading-relaxed mb-4"></p>
+    <p class="text-sm font-bold mb-2">Pick the reply you would actually send:</p>
     <div class="space-y-3">
-      <button id="dilemma-choice-1" type="button" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></button>
-      <button id="dilemma-choice-2" type="button" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></button>
+      <button id="dilemma-choice-1" type="button" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed" style="background: #ffffff;border-color: #d9d2f0"></button>
+      <button id="dilemma-choice-2" type="button" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed" style="background: #ffffff;border-color: #d9d2f0"></button>
     </div>
-    <p id="dilemma-why" class="hidden text-sm mt-3 leading-relaxed font-bold" style="color: #d4ff3f;" role="status"></p>
-    <p id="dilemma-status" class="text-sm mt-2" style="color: rgba(255,255,255,0.6);" role="status"></p>
+    <p id="dilemma-why" class="hidden text-sm mt-3 leading-relaxed font-bold" style="color: #5b2df0;" role="status"></p>
+    <p id="dilemma-status" class="text-sm mt-2" style="color: #6f6888;" role="status"></p>
   </section>
 
   <!-- Quick drill: one practice question at a time, no AI, no waiting. -->
-  <section id="drill-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
+  <section id="drill-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: #ffffff;border-color: #e9e4f8">
     <p class="rizz-eyebrow">Warm up</p>
-    <h3 class="text-lg font-bold text-white mb-1">Quick drill</h3>
-    <p class="text-sm mb-4" style="color: rgba(255,255,255,0.7);">One situation a day — pick the reply you would send. Free, instant, no AI.</p>
-    <p id="drill-situation" class="text-white leading-relaxed mb-4"></p>
-    <p class="text-sm font-bold text-white mb-2">Which reply would you send?</p>
+    <h3 class="text-lg font-bold mb-1">Quick drill</h3>
+    <p class="text-sm mb-4" style="color: #4a4364;">One situation a day — pick the reply you would send. Free, instant, no AI.</p>
+    <p id="drill-situation" class="leading-relaxed mb-4"></p>
+    <p class="text-sm font-bold mb-2">Which reply would you send?</p>
     <div class="space-y-3">
-      <button id="drill-opt-1" type="button" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></button>
-      <button id="drill-opt-2" type="button" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></button>
-      <button id="drill-opt-3" type="button" class="w-full text-left p-4 rounded-2xl border text-white text-sm leading-relaxed" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)"></button>
+      <button id="drill-opt-1" type="button" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed" style="background: #ffffff;border-color: #d9d2f0"></button>
+      <button id="drill-opt-2" type="button" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed" style="background: #ffffff;border-color: #d9d2f0"></button>
+      <button id="drill-opt-3" type="button" class="w-full text-left p-4 rounded-2xl border text-sm leading-relaxed" style="background: #ffffff;border-color: #d9d2f0"></button>
     </div>
-    <p id="drill-why" class="hidden text-sm mt-3 leading-relaxed font-bold" style="color: #d4ff3f;" role="status"></p>
+    <p id="drill-why" class="hidden text-sm mt-3 leading-relaxed font-bold" style="color: #5b2df0;" role="status"></p>
     <div class="mt-4">
-      <button id="drill-next-btn" type="button" class="px-6 py-3 rounded-2xl border text-white font-bold transition-all duration-200" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Another one</button>
+      <button id="drill-next-btn" type="button" class="px-6 py-3 rounded-2xl border font-bold transition-all duration-200" style="background: #f0ebfb; border-color: #d9d2f0">Another one</button>
     </div>
   </section>
 
   <!-- Evergreen guide page (hash route #/<slug>, shown by JS). -->
-  <section id="guide-section" class="hidden rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-    <h3 id="guide-title" class="text-lg font-bold text-white mb-3"></h3>
-    <ul id="guide-tips" class="space-y-3 mb-4 text-sm leading-relaxed" style="color: rgba(255,255,255,0.8);list-style-type: disc;padding-left: 1.25rem;"></ul>
-    <button id="guide-try-btn" type="button" class="px-6 py-3 rounded-xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Check a text like this</button>
+  <section id="guide-section" class="hidden rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: #ffffff;border-color: #e9e4f8">
+    <h3 id="guide-title" class="text-lg font-bold mb-3"></h3>
+    <ul id="guide-tips" class="space-y-3 mb-4 text-sm leading-relaxed" style="color: #4a4364;list-style-type: disc;padding-left: 1.25rem;"></ul>
+    <button id="guide-try-btn" type="button" class="px-6 py-3 rounded-xl text-sm font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Check a text like this</button>
   </section>
 
   <!-- Account and History -->
-  <section id="account-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-    <h3 class="text-lg font-bold text-white mb-2">Your account</h3>
-    <p class="text-sm mb-4" style="color: rgba(255,255,255,0.7);">Sign-in is optional. Your rizz check history still works on this device without an account.</p>
-    <p id="auth-status" class="text-sm mb-4" style="color: rgba(255,255,255,0.6);">Loading sign-in…</p>
+  <section id="account-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: #ffffff;border-color: #e9e4f8">
+    <h3 class="text-lg font-bold mb-2">Your account</h3>
+    <p class="text-sm mb-4" style="color: #4a4364;">Sign-in is optional. Your rizz check history still works on this device without an account.</p>
+    <p id="auth-status" class="text-sm mb-4" style="color: #6f6888;">Loading sign-in…</p>
     <div id="auth-form" class="flex flex-col sm:flex-row gap-2">
-      <input id="auth-email" type="email" placeholder="you@example.com" autocomplete="email" class="flex-1 p-3 rounded-xl border rizz-input focus:outline-none text-sm text-white" style="background: rgba(0,0,0,0.3);border-color: rgba(255,255,255,0.2)">
-      <button id="auth-magic-btn" class="px-4 py-3 rounded-xl text-sm font-bold" style="background: #d4ff3f; color: #160a2e;">Email me a sign-in link</button>
-      <button id="auth-google-btn" class="px-4 py-3 rounded-xl rizz-ghost border text-sm font-bold text-white" style="border-color: rgba(255,255,255,0.2)">Sign in with Google</button>
+      <input id="auth-email" type="email" placeholder="you@example.com" autocomplete="email" class="flex-1 p-3 rounded-xl border rizz-input focus:outline-none text-sm" style="background: #faf9ff;border-color: #d9d2f0">
+      <button id="auth-magic-btn" class="px-4 py-3 rounded-xl text-sm font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Email me a sign-in link</button>
+      <button id="auth-google-btn" class="px-4 py-3 rounded-xl rizz-ghost border text-sm font-bold" style="border-color: #d9d2f0">Sign in with Google</button>
     </div>
-    <p class="text-xs mt-3" style="color: rgba(255,255,255,0.5);">We only use your email to sign you in. No password is stored here.</p>
+    <p class="text-xs mt-3" style="color: #8a84a3;">We only use your email to sign you in. No password is stored here.</p>
     <!-- Pivot 3: free plan, no prices -->
-    <div class="mt-5 pt-4 border-t" style="border-color: rgba(255,255,255,0.1)">
-      <h4 class="text-sm font-bold text-white mb-1">Your plan</h4>
-      <div class="p-4 rounded-2xl border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-        <p class="text-sm font-bold text-white mb-1">Free</p>
-        <p class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">5 checks a day as a guest, 10 a day when you sign in.</p>
+    <div class="mt-5 pt-4 border-t" style="border-color: #e9e4f8">
+      <h4 class="text-sm font-bold mb-1">Your plan</h4>
+      <div class="p-4 rounded-2xl border" style="background: #ffffff;border-color: #e9e4f8">
+        <p class="text-sm font-bold mb-1">Free</p>
+        <p class="text-sm mb-3" style="color: #4a4364;">5 checks a day as a guest, 10 a day when you sign in.</p>
       </div>
-      <p id="plan-line" class="text-sm mt-3" style="color: rgba(255,255,255,0.7);" role="status">Loading your checks for today…</p>
-      <button id="plan-pass-btn" type="button" class="mt-2 px-4 py-2 rounded-xl border text-xs font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Send a friend pass — you both get 3 more checks today</button>
-      <p id="plan-pass-status" class="text-sm mt-2" style="color: rgba(255,255,255,0.6);" role="status"></p>
+      <p id="plan-line" class="text-sm mt-3" style="color: #4a4364;" role="status">Loading your checks for today…</p>
+      <button id="plan-pass-btn" type="button" class="mt-2 px-4 py-2 rounded-xl border text-xs font-bold" style="background: #f0ebfb; border-color: #d9d2f0">Send a friend pass — you both get 3 more checks today</button>
+      <p id="plan-pass-status" class="text-sm mt-2" style="color: #6f6888;" role="status"></p>
     </div>
     <!-- Batch 1 trust+control: export your data -->
-    <div class="mt-5 pt-4 border-t" style="border-color: rgba(255,255,255,0.1)">
-      <h4 class="text-sm font-bold text-white mb-1">Your data</h4>
-      <p class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">Download everything BeforeYouSay has for you — your rizz check history — as one file. It is made on this device; nothing is sent anywhere.</p>
-      <button id="export-data-btn" class="px-4 py-3 rounded-xl rizz-ghost border text-sm font-bold text-white" style="border-color: rgba(255,255,255,0.2)">Download my data</button>
-      <p id="export-status" class="text-sm mt-2" style="color: rgba(255,255,255,0.6);" role="status"></p>
+    <div class="mt-5 pt-4 border-t" style="border-color: #e9e4f8">
+      <h4 class="text-sm font-bold mb-1">Your data</h4>
+      <p class="text-sm mb-3" style="color: #4a4364;">Download everything BeforeYouSay has for you — your rizz check history — as one file. It is made on this device; nothing is sent anywhere.</p>
+      <button id="export-data-btn" class="px-4 py-3 rounded-xl rizz-ghost border text-sm font-bold" style="border-color: #d9d2f0">Download my data</button>
+      <p id="export-status" class="text-sm mt-2" style="color: #6f6888;" role="status"></p>
       <div class="mt-4">
-        <button id="delete-everything-btn" class="px-4 py-3 rounded-xl border text-sm font-bold hover:border-red-400" style="background: rgba(255,255,255,0.1); border-color: rgba(248,113,113,0.4); color: #fca5a5">Delete everything on this device</button>
-        <p class="text-xs mt-2" style="color: rgba(255,255,255,0.5);">Deletes your people profiles, history and streak from this device. Your sign-in account stays — use "Delete my account" below to remove that too.</p>
-        <div id="delete-everything-confirm" class="hidden mt-3 p-4 rounded-2xl border" style="background: rgba(239,68,68,0.1); border-color: rgba(248,113,113,0.3)">
-          <p class="text-sm font-bold mb-3" style="color: #fecaca">Delete your people, history and streak from this device?</p>
+        <button id="delete-everything-btn" class="px-4 py-3 rounded-xl border text-sm font-bold hover:border-red-400" style="background: #f0ebfb; border-color: #fca5a5; color: #dc2626">Delete everything on this device</button>
+        <p class="text-xs mt-2" style="color: #8a84a3;">Deletes your people profiles, history and streak from this device. Your sign-in account stays — use "Delete my account" below to remove that too.</p>
+        <div id="delete-everything-confirm" class="hidden mt-3 p-4 rounded-2xl border" style="background: #fef2f2; border-color: #fecaca">
+          <p class="text-sm font-bold mb-3" style="color: #b91c1c">Delete your people, history and streak from this device?</p>
           <div class="flex gap-2">
             <button id="delete-everything-yes-btn" class="flex-1 px-4 py-3 rounded-xl bg-red-600 text-white text-sm font-bold">Yes, delete everything</button>
-            <button id="delete-everything-no-btn" class="px-4 py-3 rounded-xl border text-sm font-bold" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.8)">Keep it</button>
+            <button id="delete-everything-no-btn" class="px-4 py-3 rounded-xl border text-sm font-bold" style="background: #f0ebfb; border-color: #d9d2f0; color: #4a4364">Keep it</button>
           </div>
         </div>
-        <p id="delete-everything-status" class="text-sm mt-2" style="color: rgba(255,255,255,0.6);" role="status"></p>
+        <p id="delete-everything-status" class="text-sm mt-2" style="color: #6f6888;" role="status"></p>
       </div>
     </div>
     <!-- Batch 1 trust+control: delete your account -->
-    <div class="mt-5 pt-4 border-t" style="border-color: rgba(255,255,255,0.1)">
-      <h4 class="text-sm font-bold text-white mb-1">Delete my account</h4>
-      <p id="delete-account-note" class="text-sm mb-3" style="color: rgba(255,255,255,0.7);">This deletes your rizz check history — from the cloud and from this device — and removes your sign-in account. It cannot be undone. You need to be signed in to delete an account.</p>
-      <button id="delete-account-btn" class="px-4 py-3 rounded-xl border text-sm font-bold hover:border-red-400" style="background: rgba(255,255,255,0.1); border-color: rgba(248,113,113,0.4); color: #fca5a5">Delete my account</button>
-      <div id="delete-confirm-box" class="hidden mt-3 p-4 rounded-2xl border" style="background: rgba(239,68,68,0.1); border-color: rgba(248,113,113,0.3)">
-        <p class="text-sm font-bold mb-1" style="color: #fecaca">Are you sure? This cannot be undone.</p>
-        <p class="text-sm mb-3" style="color: rgba(254,202,202,0.8)">Type <span class="font-bold">DELETE</span> below, then confirm. Your rizz check history will be deleted from the cloud and this device, and your sign-in account will be removed.</p>
-        <input id="delete-confirm-input" type="text" maxlength="10" placeholder="Type DELETE" autocomplete="off" class="w-full p-3 rounded-xl border focus:border-red-400 focus:outline-none text-sm text-white rizz-input" style="background: rgba(0,0,0,0.3);border-color: rgba(248,113,113,0.4)">
+    <div class="mt-5 pt-4 border-t" style="border-color: #e9e4f8">
+      <h4 class="text-sm font-bold mb-1">Delete my account</h4>
+      <p id="delete-account-note" class="text-sm mb-3" style="color: #4a4364;">This deletes your rizz check history — from the cloud and from this device — and removes your sign-in account. It cannot be undone. You need to be signed in to delete an account.</p>
+      <button id="delete-account-btn" class="px-4 py-3 rounded-xl border text-sm font-bold hover:border-red-400" style="background: #f0ebfb; border-color: #fca5a5; color: #dc2626">Delete my account</button>
+      <div id="delete-confirm-box" class="hidden mt-3 p-4 rounded-2xl border" style="background: #fef2f2; border-color: #fecaca">
+        <p class="text-sm font-bold mb-1" style="color: #b91c1c">Are you sure? This cannot be undone.</p>
+        <p class="text-sm mb-3" style="color: #b91c1c">Type <span class="font-bold">DELETE</span> below, then confirm. Your rizz check history will be deleted from the cloud and this device, and your sign-in account will be removed.</p>
+        <input id="delete-confirm-input" type="text" maxlength="10" placeholder="Type DELETE" autocomplete="off" class="w-full p-3 rounded-xl border focus:border-red-400 focus:outline-none text-sm rizz-input" style="background: #faf9ff;border-color: #fca5a5">
         <div class="flex flex-col sm:flex-row gap-2 mt-3">
           <button id="delete-confirm-btn" class="flex-1 px-4 py-3 rounded-xl bg-red-600 text-white text-sm font-bold">Yes, delete everything</button>
-          <button id="delete-cancel-btn" class="px-4 py-3 rounded-xl border text-sm font-bold" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.8)">Keep my account</button>
+          <button id="delete-cancel-btn" class="px-4 py-3 rounded-xl border text-sm font-bold" style="background: #f0ebfb; border-color: #d9d2f0; color: #4a4364">Keep my account</button>
         </div>
       </div>
-      <p id="delete-status" class="text-sm mt-2" style="color: rgba(255,255,255,0.6);" role="status"></p>
+      <p id="delete-status" class="text-sm mt-2" style="color: #6f6888;" role="status"></p>
     </div>
   </section>
 
-  <section id="history-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
+  <section id="history-section" class="rounded-2xl p-6 sm:p-8 border max-w-3xl mx-auto" style="background: #ffffff;border-color: #e9e4f8">
     <div class="flex items-center justify-between mb-2">
       <p class="rizz-eyebrow">Past checks</p>
-      <h3 class="text-lg font-bold text-white">Your history</h3>
-      <button id="clear-history-btn" class="px-3 py-2.5 rounded-xl border text-xs font-bold hover:border-red-400 rizz-muted-danger" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Clear all</button>
+      <h3 class="text-lg font-bold">Your history</h3>
+      <button id="clear-history-btn" class="px-3 py-2.5 rounded-xl border text-xs font-bold hover:border-red-400 rizz-muted-danger" style="background: #f0ebfb; border-color: #d9d2f0">Clear all</button>
     </div>
-    <p class="text-sm mb-4" style="color: rgba(255,255,255,0.7);"><span id="history-count">0</span> saved <span id="history-location">on this device</span>. Tap one to open it again.</p>
-    <p id="sync-status" class="text-sm mb-4" style="color: rgba(255,255,255,0.6);" role="status"></p>
-    <p id="history-empty" class="text-sm" style="color: rgba(255,255,255,0.6);">No history yet. Your next rizz check will appear here.</p>
+    <p class="text-sm mb-4" style="color: #4a4364;"><span id="history-count">0</span> saved <span id="history-location">on this device</span>. Tap one to open it again.</p>
+    <p id="sync-status" class="text-sm mb-4" style="color: #6f6888;" role="status"></p>
+    <p id="history-empty" class="text-sm" style="color: #6f6888;">Nothing here yet — run your first check and it'll show up here, glowing.</p>
     <div id="history-filters" class="flex flex-wrap gap-2 mb-4"></div>
     <div id="history-list" class="history-row"></div>
   </section>
 
   <!-- How it works -->
   <section class="max-w-3xl mx-auto">
-    <h3 class="text-center text-lg font-bold text-white mb-6">How it works</h3>
+    <h3 class="text-center text-lg font-bold mb-6">How it works</h3>
     <div class="grid sm:grid-cols-3 gap-4">
-      <div class="rounded-2xl p-5 text-center border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-        <div class="w-10 h-10 mx-auto mb-3 rounded-full font-bold flex items-center justify-center" style="background: #d4ff3f; color: #160a2e;">1</div>
-        <h4 class="font-bold mb-1 text-white">Paste the DM</h4>
-        <p class="text-sm" style="color: rgba(255,255,255,0.7);">The text you're about to send — or a screenshot of the chat</p>
+      <div class="rounded-2xl p-5 text-center border" style="background: #ffffff;border-color: #e9e4f8">
+        <div class="w-10 h-10 mx-auto mb-3 rounded-full font-bold flex items-center justify-center" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">1</div>
+        <h4 class="font-bold mb-1">Paste the DM</h4>
+        <p class="text-sm" style="color: #4a4364;">The text you're about to send — or a screenshot of the chat</p>
       </div>
-      <div class="rounded-2xl p-5 text-center border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-        <div class="w-10 h-10 mx-auto mb-3 rounded-full font-bold flex items-center justify-center" style="background: #d4ff3f; color: #160a2e;">2</div>
-        <h4 class="font-bold mb-1 text-white">Get the verdict</h4>
-        <p class="text-sm" style="color: rgba(255,255,255,0.7);">Send it, tweak it, wait — or don't send it — plus what it actually signals</p>
+      <div class="rounded-2xl p-5 text-center border" style="background: #ffffff;border-color: #e9e4f8">
+        <div class="w-10 h-10 mx-auto mb-3 rounded-full font-bold flex items-center justify-center" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">2</div>
+        <h4 class="font-bold mb-1">Get the verdict</h4>
+        <p class="text-sm" style="color: #4a4364;">Send it, tweak it, wait — or don't send it — plus what it actually signals</p>
       </div>
-      <div class="rounded-2xl p-5 text-center border" style="background: rgba(255,255,255,0.06);border-color: rgba(255,255,255,0.1)">
-        <div class="w-10 h-10 mx-auto mb-3 rounded-full font-bold flex items-center justify-center" style="background: #d4ff3f; color: #160a2e;">3</div>
-        <h4 class="font-bold mb-1 text-white">Copy a better reply</h4>
-        <p class="text-sm" style="color: rgba(255,255,255,0.7);">Three replies, ready to send</p>
+      <div class="rounded-2xl p-5 text-center border" style="background: #ffffff;border-color: #e9e4f8">
+        <div class="w-10 h-10 mx-auto mb-3 rounded-full font-bold flex items-center justify-center" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">3</div>
+        <h4 class="font-bold mb-1">Copy a better reply</h4>
+        <p class="text-sm" style="color: #4a4364;">Three replies, ready to send</p>
       </div>
     </div>
   </section>
 
 </main>
 
-<footer class="text-center text-sm py-10 mt-4" style="color: rgba(255,255,255,0.6); padding-bottom: 96px;">
+<footer class="text-center text-sm py-10 mt-4" style="color: #6f6888; padding-bottom: 96px;">
   <p class="mb-2">Made for fun — roasts are light-hearted, never mean. Don't send anything you'd regret.</p>
   <p class="mb-2">AI helps you find the words. You send them.</p>
-  <p class="mb-2">Questions? <a href="mailto:hello@beforeyousay.com" class="text-white rizz-link-hover font-medium transition-colors">hello@beforeyousay.com</a></p>
+  <p class="mb-2">Questions? <a href="mailto:hello@beforeyousay.com" class="rizz-link-hover font-medium transition-colors">hello@beforeyousay.com</a></p>
   <div id="guides" class="mb-2">
     <p class="rizz-eyebrow">Common situations</p>
-    <p class="mb-2 font-bold text-white">Guides</p>
+    <p class="mb-2 font-bold">Guides</p>
     <ul id="guides-index" style="display: flex;flex-direction: column;gap: 0.25rem;">
-      <li><a href="#/left-on-read" class="text-white rizz-link-hover font-medium transition-colors">Left on read</a></li>
-      <li><a href="#/how-to-apologize-by-text" class="text-white rizz-link-hover font-medium transition-colors">How to apologize by text</a></li>
-      <li><a href="#/what-to-say-when-they-say-hey" class="text-white rizz-link-hover font-medium transition-colors">What to say when they say hey</a></li>
-      <li><a href="#/how-to-ask-someone-out" class="text-white rizz-link-hover font-medium transition-colors">How to ask someone out over text</a></li>
-      <li><a href="#/saying-no-without-being-rude" class="text-white rizz-link-hover font-medium transition-colors">Saying no without being rude</a></li>
-      <li><a href="#/texting-your-ex" class="text-white rizz-link-hover font-medium transition-colors">Texting your ex</a></li>
-      <li><a href="#/replying-to-your-boss" class="text-white rizz-link-hover font-medium transition-colors">Replying to your boss</a></li>
-      <li><a href="#/left-on-delivered" class="text-white rizz-link-hover font-medium transition-colors">When they leave you on delivered</a></li>
-      <li><a href="#/how-to-end-a-conversation" class="text-white rizz-link-hover font-medium transition-colors">How to end a conversation politely</a></li>
-      <li><a href="#/double-texting" class="text-white rizz-link-hover font-medium transition-colors">Double texting — should you send it?</a></li>
-      <li><a href="#/reply-to-a-dry-text" class="text-white rizz-link-hover font-medium transition-colors">How to reply to a dry text</a></li>
-      <li><a href="#/what-does-k-mean" class="text-white rizz-link-hover font-medium transition-colors">What does 'k' mean in a text?</a></li>
-      <li><a href="#/reply-to-we-need-to-talk" class="text-white rizz-link-hover font-medium transition-colors">How to reply to 'we need to talk'</a></li>
-      <li><a href="#/ghosted-then-texts-back" class="text-white rizz-link-hover font-medium transition-colors">What to say when someone ghosts you, then texts back</a></li>
-      <li><a href="#/reply-to-i-miss-you" class="text-white rizz-link-hover font-medium transition-colors">How to reply to 'I miss you' when you don't feel the same</a></li>
-      <li><a href="#/tell-someone-you-like-them" class="text-white rizz-link-hover font-medium transition-colors">How to tell someone you like them over text</a></li>
-      <li><a href="#/reply-to-an-apology" class="text-white rizz-link-hover font-medium transition-colors">How to reply to an apology</a></li>
-      <li><a href="#/reply-to-wyd" class="text-white rizz-link-hover font-medium transition-colors">How to reply to 'wyd'</a></li>
-      <li><a href="#/keep-a-conversation-going" class="text-white rizz-link-hover font-medium transition-colors">How to keep a conversation going over text</a></li>
-      <li><a href="#/text-after-a-fight" class="text-white rizz-link-hover font-medium transition-colors">What to text after a fight</a></li>
-      <li><a href="#/text-someone-after-a-while" class="text-white rizz-link-hover font-medium transition-colors">How to text someone you haven't talked to in a while</a></li>
-      <li><a href="#/reply-to-lets-just-be-friends" class="text-white rizz-link-hover font-medium transition-colors">How to reply to 'let's just be friends'</a></li>
-      <li><a href="#/comfort-someone-over-text" class="text-white rizz-link-hover font-medium transition-colors">How to comfort someone over text</a></li>
-      <li><a href="#/break-up-over-text" class="text-white rizz-link-hover font-medium transition-colors">How to break up with someone over text</a></li>
-      <li><a href="#/reply-to-a-compliment" class="text-white rizz-link-hover font-medium transition-colors">How to reply to a compliment over text</a></li>
-      <li><a href="#/ask-someone-to-hang-out" class="text-white rizz-link-hover font-medium transition-colors">How to ask someone to hang out over text</a></li>
-      <li><a href="#/reply-to-i-love-you" class="text-white rizz-link-hover font-medium transition-colors">How to reply to 'I love you' when you're not ready</a></li>
-      <li><a href="#/free-ai-reply-generator" class="text-white rizz-link-hover font-medium transition-colors">Free AI reply generator</a></li>
+      <li><a href="#/left-on-read" class="rizz-link-hover font-medium transition-colors">Left on read</a></li>
+      <li><a href="#/how-to-apologize-by-text" class="rizz-link-hover font-medium transition-colors">How to apologize by text</a></li>
+      <li><a href="#/what-to-say-when-they-say-hey" class="rizz-link-hover font-medium transition-colors">What to say when they say hey</a></li>
+      <li><a href="#/how-to-ask-someone-out" class="rizz-link-hover font-medium transition-colors">How to ask someone out over text</a></li>
+      <li><a href="#/saying-no-without-being-rude" class="rizz-link-hover font-medium transition-colors">Saying no without being rude</a></li>
+      <li><a href="#/texting-your-ex" class="rizz-link-hover font-medium transition-colors">Texting your ex</a></li>
+      <li><a href="#/replying-to-your-boss" class="rizz-link-hover font-medium transition-colors">Replying to your boss</a></li>
+      <li><a href="#/left-on-delivered" class="rizz-link-hover font-medium transition-colors">When they leave you on delivered</a></li>
+      <li><a href="#/how-to-end-a-conversation" class="rizz-link-hover font-medium transition-colors">How to end a conversation politely</a></li>
+      <li><a href="#/double-texting" class="rizz-link-hover font-medium transition-colors">Double texting — should you send it?</a></li>
+      <li><a href="#/reply-to-a-dry-text" class="rizz-link-hover font-medium transition-colors">How to reply to a dry text</a></li>
+      <li><a href="#/what-does-k-mean" class="rizz-link-hover font-medium transition-colors">What does 'k' mean in a text?</a></li>
+      <li><a href="#/reply-to-we-need-to-talk" class="rizz-link-hover font-medium transition-colors">How to reply to 'we need to talk'</a></li>
+      <li><a href="#/ghosted-then-texts-back" class="rizz-link-hover font-medium transition-colors">What to say when someone ghosts you, then texts back</a></li>
+      <li><a href="#/reply-to-i-miss-you" class="rizz-link-hover font-medium transition-colors">How to reply to 'I miss you' when you don't feel the same</a></li>
+      <li><a href="#/tell-someone-you-like-them" class="rizz-link-hover font-medium transition-colors">How to tell someone you like them over text</a></li>
+      <li><a href="#/reply-to-an-apology" class="rizz-link-hover font-medium transition-colors">How to reply to an apology</a></li>
+      <li><a href="#/reply-to-wyd" class="rizz-link-hover font-medium transition-colors">How to reply to 'wyd'</a></li>
+      <li><a href="#/keep-a-conversation-going" class="rizz-link-hover font-medium transition-colors">How to keep a conversation going over text</a></li>
+      <li><a href="#/text-after-a-fight" class="rizz-link-hover font-medium transition-colors">What to text after a fight</a></li>
+      <li><a href="#/text-someone-after-a-while" class="rizz-link-hover font-medium transition-colors">How to text someone you haven't talked to in a while</a></li>
+      <li><a href="#/reply-to-lets-just-be-friends" class="rizz-link-hover font-medium transition-colors">How to reply to 'let's just be friends'</a></li>
+      <li><a href="#/comfort-someone-over-text" class="rizz-link-hover font-medium transition-colors">How to comfort someone over text</a></li>
+      <li><a href="#/break-up-over-text" class="rizz-link-hover font-medium transition-colors">How to break up with someone over text</a></li>
+      <li><a href="#/reply-to-a-compliment" class="rizz-link-hover font-medium transition-colors">How to reply to a compliment over text</a></li>
+      <li><a href="#/ask-someone-to-hang-out" class="rizz-link-hover font-medium transition-colors">How to ask someone to hang out over text</a></li>
+      <li><a href="#/reply-to-i-love-you" class="rizz-link-hover font-medium transition-colors">How to reply to 'I love you' when you're not ready</a></li>
+      <li><a href="#/free-ai-reply-generator" class="rizz-link-hover font-medium transition-colors">Free AI reply generator</a></li>
     </ul>
   </div>
-  <p>Made for better communication · <a href="https://beforeyousay.com" class="text-white rizz-link-hover font-medium transition-colors" target="_blank" rel="noopener noreferrer">beforeyousay.com</a></p>
+  <p>Made for better communication · <a href="https://beforeyousay.com" class="rizz-link-hover font-medium transition-colors" target="_blank" rel="noopener noreferrer">beforeyousay.com</a></p>
 </footer>
 <!-- TicketEx redesign (1 Dec 2026): "Say", the coach mascot — a small
-     lime blob, fixed bottom-right like TicketEx's Tixie. Visual only:
+     violet-to-pink gradient blob, fixed bottom-right like TicketEx's Tixie. Visual only:
      tapping it shows a greeting line; it opens no chat or panel.
      Rename it by changing the "Say" label below. Hidden until JS
      shows it (display set inline), so a script failure leaves the
      page unchanged. -->
 <div id="say-mascot" style="display: none;">
-  <div id="say-bubble" class="hidden rounded-2xl p-3 text-sm font-medium leading-snug" style="background: #d4ff3f; color: #160a2e; max-width: 220px;">Hey, I'm Say — your texting coach. Paste a DM and I'll check it before you send it.</div>
+  <div id="say-bubble" class="hidden rounded-2xl p-3 text-sm font-medium leading-snug" style="background: linear-gradient(90deg, #5b2df0, #ff2e88); color: #fff; max-width: 220px;">Hey, I'm Say — your texting coach. Paste a DM and I'll check it before you send it.</div>
   <div style="display: flex; align-items: center; gap: 6px;">
-    <span class="px-3 py-1.5 rounded-full text-xs font-bold" style="background: #d4ff3f; color: #160a2e;">Say</span>
+    <span class="px-3 py-1.5 rounded-full text-xs font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Say</span>
     <button id="say-mascot-btn" type="button" aria-label="Say, your texting coach" aria-expanded="false" style="width: 48px; height: 48px; border-radius: 9999px; border: 0; padding: 0; cursor: pointer; background: transparent; line-height: 0;">
-      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M24 3C35 3 45 12 45 24c0 12-9 21-21 21S3 36 3 24C3 12 13 3 24 3Z" fill="#d4ff3f"/><circle cx="18" cy="22" r="3.2" fill="#160a2e"/><circle cx="30" cy="22" r="3.2" fill="#160a2e"/><path d="M18 30q6 5 12 0" stroke="#160a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><defs><linearGradient id="say-blob-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b2df0"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><path d="M24 3C35 3 45 12 45 24c0 12-9 21-21 21S3 36 3 24C3 12 13 3 24 3Z" fill="url(#say-blob-grad)"/><circle cx="18" cy="22" r="3.2" fill="#fff"/><circle cx="30" cy="22" r="3.2" fill="#fff"/><path d="M18 30q6 5 12 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
     </button>
-    <button id="say-mascot-dismiss" type="button" aria-label="Hide Say" style="width: 24px; height: 24px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.4); color: #fff; font-size: 13px; font-weight: 700; line-height: 1; cursor: pointer;">×</button>
+    <button id="say-mascot-dismiss" type="button" aria-label="Hide Say" style="width: 24px; height: 24px; border-radius: 9999px; border: 1px solid #d9d2f0; background: #ffffff; color: #17122b; font-size: 13px; font-weight: 700; line-height: 1; cursor: pointer;">×</button>
   </div>
 </div>
 <!-- BeforeYouSay config — Supabase (Sydney project beforeyousay-au) and the
@@ -1244,7 +1317,7 @@
     const emptyEl = document.getElementById("history-empty");
     if (items.length === 0) {
       emptyEl.classList.remove("hidden");
-      emptyEl.textContent = allItems.length === 0 ? "No history yet. Your next rizz check will appear here." : "Nothing here for that filter yet.";
+      emptyEl.textContent = allItems.length === 0 ? "Nothing here yet — run your first check and it'll show up here, glowing." : "Nothing here for that filter yet.";
     } else {
       emptyEl.classList.add("hidden");
     }
@@ -1266,14 +1339,14 @@
       const previewSrc = (it.result && it.result.roast) || best || (it.input || "");
       const preview = previewSrc.slice(0, 110) + (previewSrc.length > 110 ? "…" : "");
       return '<article class="history-mini-card">'
-        + '<div class="flex items-center justify-between gap-2 mb-1"><span class="text-xs font-bold uppercase tracking-wide" style="color: #d4ff3f;">' + escapeHtml(label) + '</span><span class="text-xs" style="color: rgba(255,255,255,0.6);">' + escapeHtml(when) + '</span></div>'
-        + '<p class="text-lg font-bold text-white leading-tight mb-1">' + escapeHtml(summary) + '</p>'
-        + '<p class="text-sm leading-relaxed mb-3" style="color: rgba(255,255,255,0.8);">' + escapeHtml(preview) + '</p>'
-        + (outcomeLine(it) ? '<p class="text-xs font-bold leading-relaxed mb-3" style="color: #d4ff3f;">' + escapeHtml(outcomeLine(it)) + '</p>' : '')
-        + (it.sent && !it.outcome ? '<p class="text-xs leading-relaxed mb-3" style="color: #fbbf24;">Sent — waiting to hear what happened.</p>' : '')
-        + '<div class="flex gap-2"><button data-history-view="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: #d4ff3f; color: #160a2e;">Open</button>'
-        + '<button data-history-copy="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background: rgba(255,255,255,0.1);">Copy best</button>'
-        + '<button data-history-delete="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: rgba(239,68,68,0.15); color: #fca5a5;">Delete</button></div></article>';
+        + '<div class="flex items-center justify-between gap-2 mb-1"><span class="text-xs font-bold uppercase tracking-wide" style="color: #5b2df0;">' + escapeHtml(label) + '</span><span class="text-xs" style="color: #6f6888;">' + escapeHtml(when) + '</span></div>'
+        + '<p class="text-lg font-bold leading-tight mb-1">' + escapeHtml(summary) + '</p>'
+        + '<p class="text-sm leading-relaxed mb-3" style="color: #4a4364;">' + escapeHtml(preview) + '</p>'
+        + (outcomeLine(it) ? '<p class="text-xs font-bold leading-relaxed mb-3" style="color: #5b2df0;">' + escapeHtml(outcomeLine(it)) + '</p>' : '')
+        + (it.sent && !it.outcome ? '<p class="text-xs leading-relaxed mb-3" style="color: #b45309;">Sent — waiting to hear what happened.</p>' : '')
+        + '<div class="flex gap-2"><button data-history-view="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Open</button>'
+        + '<button data-history-copy="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: #ffffff; border: 1px solid #d9d2f0;">Copy best</button>'
+        + '<button data-history-delete="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: #fef2f2; color: #dc2626;">Delete</button></div></article>';
     }).join("");
     renderPlan(); /* A check was added, cleared or deleted, so today's remaining checks changed too */
   }
@@ -2120,7 +2193,7 @@
     if (mode === "roast") {
       return { bg: ["#3d0a3d", "#1e0b4d", "#5b0a2a"], accent1: "#ff2e88", accent2: "#a855f7", glow1: "rgba(255,46,136,0.30)", glow2: "rgba(168,85,247,0.25)", scoreLabel: "TYPING SCORE", bubbleBorder: ["#ff2e88", "#a855f7"] };
     }
-    return { bg: ["#3b0764", "#1d2a7a", "#4a0a3d"], accent1: "#d4ff3f", accent2: "#22d3ee", glow1: "rgba(212,255,63,0.28)", glow2: "rgba(34,211,238,0.22)", scoreLabel: "RIZZ SCORE", bubbleBorder: ["#d4ff3f", "#22d3ee"] };
+    return { bg: ["#3b0764", "#1d2a7a", "#4a0a3d"], accent1: "#5b2df0", accent2: "#22d3ee", glow1: "rgba(212,255,63,0.28)", glow2: "rgba(34,211,238,0.22)", scoreLabel: "RIZZ SCORE", bubbleBorder: ["#5b2df0", "#22d3ee"] };
   }
   function cardRoastHeading(mode) {
     if (mode === "shot") return "What's happening";
@@ -2979,7 +3052,7 @@
     const list = document.getElementById("people-list");
     if (list) {
       if (!people.length) {
-        list.innerHTML = '<p class="text-sm" style="color: rgba(255,255,255,0.6);">No people yet. Add someone you text a lot — checks will remember who they are.</p>';
+        list.innerHTML = '<p class="text-sm" style="color: #6f6888;">No people yet. Add the ones you text most — your checks will remember them, their vibe, and what you sent last time.</p>';
       } else {
         list.innerHTML = people.map(function (p) {
           /* Cloud people memory: stored counts (from this device or
@@ -2990,16 +3063,16 @@
           const last = stats.last ? "Last: " + OUTCOME_LABELS[stats.last.value] : "No outcomes yet";
           const lastAt = lastCheckAtFor(p.id) || (stats.last && stats.last.at ? new Date(stats.last.at).getTime() : null);
           const lastCheck = lastAt ? new Date(lastAt).toLocaleString("en-AU", { day: "numeric", month: "short" }) : "";
-          return '<div class="p-3 rounded-xl border" style="background: rgba(0,0,0,0.25);border-color: rgba(255,255,255,0.1)">'
-            + '<p class="text-sm font-bold text-white">' + escapeHtml(p.name) + ' <span style="color: rgba(255,255,255,0.6);">(' + escapeHtml(p.relationship || "other") + ')</span></p>'
-            + (p.notes ? '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.7);">' + escapeHtml(p.notes) + '</p>' : '')
-            + (p.summary ? '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.7);">About them: ' + escapeHtml(p.summary) + '</p>' : '')
-            + (p.lastReply ? '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.7);">Last sent: ' + escapeHtml(p.lastReply.slice(0, 80)) + (p.lastReply.length > 80 ? "…" : "") + '</p>' : '')
-            + (lastCheck ? '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.6);">Last checked: ' + escapeHtml(lastCheck) + '</p>' : '')
-            + '<p class="text-xs mt-1" style="color: rgba(255,255,255,0.6);">' + counts + '</p>'
-            + '<p class="text-xs" style="color: rgba(255,255,255,0.6);">' + escapeHtml(last) + '</p>'
-            + '<div class="flex gap-2 mt-2"><button type="button" data-person-edit="' + escapeHtml(p.id) + '" class="px-3 py-1.5 rounded-lg border text-xs font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Edit</button>'
-            + '<button type="button" data-person-delete="' + escapeHtml(p.id) + '" class="px-3 py-1.5 rounded-lg border text-xs font-bold text-white" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2)">Delete</button></div>'
+          return '<div class="p-3 rounded-xl border" style="background: #ffffff;border-color: #e9e4f8">'
+            + '<p class="text-sm font-bold">' + escapeHtml(p.name) + ' <span style="color: #6f6888;">(' + escapeHtml(p.relationship || "other") + ')</span></p>'
+            + (p.notes ? '<p class="text-xs mt-1" style="color: #4a4364;">' + escapeHtml(p.notes) + '</p>' : '')
+            + (p.summary ? '<p class="text-xs mt-1" style="color: #4a4364;">About them: ' + escapeHtml(p.summary) + '</p>' : '')
+            + (p.lastReply ? '<p class="text-xs mt-1" style="color: #4a4364;">Last sent: ' + escapeHtml(p.lastReply.slice(0, 80)) + (p.lastReply.length > 80 ? "…" : "") + '</p>' : '')
+            + (lastCheck ? '<p class="text-xs mt-1" style="color: #6f6888;">Last checked: ' + escapeHtml(lastCheck) + '</p>' : '')
+            + '<p class="text-xs mt-1" style="color: #6f6888;">' + counts + '</p>'
+            + '<p class="text-xs" style="color: #6f6888;">' + escapeHtml(last) + '</p>'
+            + '<div class="flex gap-2 mt-2"><button type="button" data-person-edit="' + escapeHtml(p.id) + '" class="px-3 py-1.5 rounded-lg border text-xs font-bold" style="background: #f0ebfb; border-color: #d9d2f0">Edit</button>'
+            + '<button type="button" data-person-delete="' + escapeHtml(p.id) + '" class="px-3 py-1.5 rounded-lg border text-xs font-bold" style="background: #f0ebfb; border-color: #d9d2f0">Delete</button></div>'
             + '</div>';
         }).join("");
       }
@@ -3258,8 +3331,8 @@
           const b = document.getElementById("dilemma-choice-" + i);
           if (!b) return;
           const isBetter = (i - 1) === dl.better;
-          b.style.borderColor = isBetter ? "#d4ff3f" : "rgba(255,255,255,0.2)";
-          b.style.background = isBetter ? "rgba(212,255,63,0.12)" : "rgba(0,0,0,0.3)";
+          b.style.borderColor = isBetter ? "#5b2df0" : "#d9d2f0";
+          b.style.background = isBetter ? "rgba(91,45,240,0.08)" : "#ffffff";
         });
       });
     });
@@ -3309,8 +3382,8 @@
     [1, 2, 3].forEach(function (i) {
       const btn = document.getElementById("shared-vote-" + i);
       if (!btn) return;
-      btn.style.borderColor = i === n ? "#d4ff3f" : "rgba(255,255,255,0.2)";
-      btn.style.background = i === n ? "rgba(212,255,63,0.15)" : "rgba(0,0,0,0.25)";
+      btn.style.borderColor = i === n ? "#5b2df0" : "#d9d2f0";
+      btn.style.background = i === n ? "rgba(91,45,240,0.08)" : "#ffffff";
     });
     const status = document.getElementById("shared-vote-status");
     if (status) status.textContent = "You picked reply " + n + " — send the link back and they'll see your pick.";
@@ -3340,8 +3413,8 @@
       if (!btn) return;
       const r = replies[n - 1];
       btn.textContent = (r && r.text) || "";
-      btn.style.borderColor = "rgba(255,255,255,0.2)";
-      btn.style.background = "rgba(0,0,0,0.25)";
+      btn.style.borderColor = "#d9d2f0";
+      btn.style.background = "#ffffff";
     });
     const status = document.getElementById("shared-vote-status");
     if (status) status.textContent = "";
@@ -3519,8 +3592,8 @@
       const pct = total > 0 ? Math.round((count / total) * 100) : 0;
       btn.textContent = ((card.replies && card.replies[n - 1]) || "") + "\n" + count + " votes · " + pct + "%";
       btn.disabled = true;
-      btn.style.borderColor = n === pick ? "#d4ff3f" : "rgba(255,255,255,0.2)";
-      btn.style.background = n === pick ? "rgba(212,255,63,0.15)" : "rgba(0,0,0,0.25)";
+      btn.style.borderColor = n === pick ? "#5b2df0" : "#d9d2f0";
+      btn.style.background = n === pick ? "rgba(91,45,240,0.08)" : "#ffffff";
     });
     const counts = document.getElementById("vote-page-counts");
     if (counts) counts.textContent = total + (total === 1 ? " vote" : " votes") + " so far";
@@ -3543,8 +3616,8 @@
         if (!btn) return;
         btn.textContent = (card.replies && card.replies[n - 1]) || "";
         btn.disabled = false;
-        btn.style.borderColor = "rgba(255,255,255,0.2)";
-        btn.style.background = "rgba(0,0,0,0.25)";
+        btn.style.borderColor = "#d9d2f0";
+        btn.style.background = "#ffffff";
       });
       const counts = document.getElementById("vote-page-counts");
       if (counts) counts.textContent = (card.total || 0) + " votes so far — tap a reply to vote.";
@@ -3571,8 +3644,8 @@
       if (!btn) return;
       btn.textContent = "";
       btn.disabled = true;
-      btn.style.borderColor = "rgba(255,255,255,0.2)";
-      btn.style.background = "rgba(0,0,0,0.25)";
+      btn.style.borderColor = "#d9d2f0";
+      btn.style.background = "#ffffff";
     });
     const counts = document.getElementById("vote-page-counts");
     if (counts) counts.textContent = "";
@@ -3807,8 +3880,8 @@
       if (!btn) return;
       btn.textContent = q.options[n - 1];
       btn.disabled = false;
-      btn.style.borderColor = "rgba(255,255,255,0.2)";
-      btn.style.background = "rgba(0,0,0,0.3)";
+      btn.style.borderColor = "#d9d2f0";
+      btn.style.background = "#ffffff";
     });
     const whyEl = document.getElementById("drill-why");
     if (whyEl) { whyEl.textContent = ""; whyEl.classList.add("hidden"); }
@@ -3826,14 +3899,14 @@
         if (whyEl) {
           whyEl.textContent = (right ? "That's the one. " : "Not that one — ") + currentDrill.reason;
           whyEl.classList.remove("hidden");
-          whyEl.style.color = right ? "#d4ff3f" : "#fca5a5";
+          whyEl.style.color = right ? "#5b2df0" : "#dc2626";
         }
         [1, 2, 3].forEach(function (i) {
           const b = document.getElementById("drill-opt-" + i);
           if (!b) return;
           b.disabled = true;
           const isAnswer = (i - 1) === currentDrill.answer;
-          if (isAnswer) { b.style.borderColor = "#d4ff3f"; b.style.background = "rgba(212,255,63,0.12)"; }
+          if (isAnswer) { b.style.borderColor = "#5b2df0"; b.style.background = "rgba(91,45,240,0.08)"; }
           else if ((i - 1) === picked) { b.style.borderColor = "#ef4444"; b.style.background = "rgba(239,68,68,0.12)"; }
         });
         /* Answering a drill counts as a day of practice. */
