@@ -39,6 +39,7 @@
   <!-- Styles -->
   <link rel="stylesheet" href="/tailwind.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital,wght@1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito:ital,wght@0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; color: #120e24; }
     /* Bright & colorful theme (1 Dec 2026): light pastel page with
@@ -2179,31 +2180,100 @@
     if (line) lines.push(line);
     return lines;
   }
-  /* ---------- Card system (1 Dec 2026): 9:16 share card ----------
+  /* ---------- Bright share card (2 Dec 2026): 9:16, approved preview ----------
      Client-side only: the score, roast and best reply are drawn on
      a 1080x1920 canvas and downloaded as a PNG. No backend call, so
-     it works even if the check happened a while ago. The flashy
-     Gen-Z style comes from the approved preview (strong purple /
-     blue / magenta gradients, dual electric accents, neon glow on
-     the score, gradient mode-badge pill, glowing gradient-border
-     reply bubble, coloured shadows, subtle grain) — the accents
-     live ONLY inside the card, never across the site UI.
+     it works even if the check happened a while ago.
+     BRIGHT RESTYLE (2 Dec 2026, Sagar approved the preview with
+     "Perfect go"): soft pastel gradient frame (lavender -> pink ->
+     mint), inner paper card with a white ring, floating shapes
+     peeking in from the edges, a huge glowing score with a verdict
+     pill, a "You wrote" bubble, a gradient roast box, and tagged
+     reply bubbles — one variant per score band (high / mid / low).
+     The accents live ONLY inside the card, never across the site UI.
      Live scores are /100; the card shows score/10 with one decimal
      (72 -> "7.2"). The roast is cut to its first sentence so it
-     stays punchy at a glance (Neon Edition refinement, 1 Dec).
-     Roast mode gets its own variant: hot pink-to-violet accents,
-     "TYPING SCORE", a bigger roast, "Your weakest text" (the
-     original input), "Upgraded version" (the best reply) and a
-     "Pro tip:" line from the result tip. */
+     stays punchy at a glance. Roast mode keeps its own structure:
+     "TYPING SCORE", "Your weakest text" (the original input),
+     "Upgraded version" (the best reply / instead) and a "Pro tip:"
+     line from the result tip, on the same bright frame and
+     score-band palettes. The Before/After card is a separate
+     1920x1080 image and is untouched by this restyle. */
   function cardScore10(data) {
     const s = typeof data.score === "number" ? Math.max(0, Math.min(100, data.score)) : 0;
     return (s / 10).toFixed(1);
   }
-  function cardPalette(mode) {
-    if (mode === "roast") {
-      return { bg: ["#3d0a3d", "#1e0b4d", "#5b0a2a"], accent1: "#ff2e88", accent2: "#a855f7", glow1: "rgba(255,46,136,0.30)", glow2: "rgba(168,85,247,0.25)", scoreLabel: "TYPING SCORE", bubbleBorder: ["#ff2e88", "#a855f7"] };
+  /* Bright card variant, picked by score band AND verdict:
+     low when the verdict is dont or the score is under 5.0,
+     high at 8.5 and up, mid for everything in between. */
+  function cardVariant(data) {
+    const score = typeof data.score === "number" ? data.score : 0;
+    if (data.verdict === "dont" || score < 50) return "low";
+    if (score >= 85) return "high";
+    return "mid";
+  }
+  function cardPalette(data) {
+    const variant = cardVariant(data);
+    const pal = {
+      variant: variant,
+      ink: "#241b3a", inkSoft: "#57496f",
+      paper: "rgba(255,253,249,0.94)",
+      scoreLabel: data.mode === "roast" ? "TYPING SCORE" : "RIZZ SCORE",
+    };
+    if (variant === "high") {
+      Object.assign(pal, {
+        bg: ["#d9f99d", "#fbcfe8", "#fde68a"],
+        glow: ["rgba(184,241,53,0.95)", "rgba(255,62,154,0.55)"],
+        score: "#4d7c0f", scoreShadow: "rgba(255,62,154,0.45)",
+        verdictBg: "#241b3a", verdictFg: "#b8f135", verdictRotate: 0,
+        sticker: { text: "CERTIFIED SMOOTH", bg: "#ff3e9a", fg: "#ffffff", rotate: 5, side: "right" },
+        sectionLabel: "#65a30d",
+        originalBg: "#efeaff", originalFg: "#3d3358",
+        roastBg: ["#fef9c3", "#fbcfe8"], roastFg: "#57153a",
+        replyBg: "#f7fee7",
+        tagSmooth: "#65a30d", tagFunny: "#ec4899", tagChill: "#eab308", tagChillFg: "#241b3a",
+        modePill: ["#65a30d", "#84cc16"], modeRotate: 2,
+        wmAccent: "#65a30d", wmIcon: ["#b8f135", "#ff3e9a"],
+        urlBg: ["#65a30d", "#ec4899"],
+        shapeA: "#ff3e9a", shapeB: "#38bdf8", shapeC: "#a3e635", shapeD: "#eab308",
+      });
+    } else if (variant === "mid") {
+      Object.assign(pal, {
+        bg: ["#ddd6fe", "#fbcfe8", "#bae6fd"],
+        glow: ["rgba(139,92,246,0.75)", "rgba(56,189,248,0.5)"],
+        score: "#7c3aed", scoreShadow: "rgba(56,189,248,0.45)",
+        verdictBg: "#241b3a", verdictFg: "#c4b5fd", verdictRotate: 0,
+        sticker: { text: "SO CLOSE", bg: "#38bdf8", fg: "#ffffff", rotate: -5, side: "right" },
+        sectionLabel: "#7c3aed",
+        originalBg: "#efeaff", originalFg: "#3d3358",
+        roastBg: ["#ede9fe", "#dbeafe"], roastFg: "#312e81",
+        replyBg: "#eef2ff",
+        tagSmooth: "#7c3aed", tagFunny: "#ec4899", tagChill: "#0284c7",
+        modePill: ["#7c3aed", "#38bdf8"], modeRotate: 2,
+        wmAccent: "#7c3aed", wmIcon: ["#8b5cf6", "#38bdf8"],
+        urlBg: ["#7c3aed", "#38bdf8"],
+        shapeA: "#7c3aed", shapeB: "#ff3e9a", shapeC: "#38bdf8", shapeD: "#a3e635",
+      });
+    } else {
+      Object.assign(pal, {
+        bg: ["#fecdd3", "#fed7aa", "#fbcfe8"],
+        glow: ["rgba(255,59,92,0.8)", "rgba(255,122,26,0.55)"],
+        score: "#ff3b5c", scoreShadow: "rgba(255,59,92,0.45)",
+        verdictBg: "#ff3b5c", verdictFg: "#ffffff", verdictRotate: -1.6,
+        sticker: { text: "HARD NO", bg: "#241b3a", fg: "#fde68a", rotate: -7, side: "left" },
+        sectionLabel: "#c2410c",
+        originalBg: "#ffe4e6", originalFg: "#5f1d2c",
+        roastBg: ["#ffedd5", "#ffe4e6"], roastFg: "#641220",
+        replyBg: "#f0fdf4",
+        tagSmooth: "#7c3aed", tagFunny: "#ec4899", tagChill: "#0284c7",
+        tagInstead: "#16a34a",
+        modePill: ["#ff3b5c", "#ff7a1a"], modeRotate: -2.5,
+        wmAccent: "#ff3b5c", wmIcon: ["#ff3b5c", "#ff7a1a"],
+        urlBg: ["#ff3b5c", "#ff7a1a"],
+        shapeA: "#ff3b5c", shapeB: "#ff7a1a", shapeC: "#7c3aed", shapeD: "#eab308",
+      });
     }
-    return { bg: ["#3b0764", "#1d2a7a", "#4a0a3d"], accent1: "#5b2df0", accent2: "#22d3ee", glow1: "rgba(212,255,63,0.28)", glow2: "rgba(34,211,238,0.22)", scoreLabel: "RIZZ SCORE", bubbleBorder: ["#5b2df0", "#22d3ee"] };
+    return pal;
   }
   function cardRoastHeading(mode) {
     if (mode === "shot") return "What's happening";
@@ -2228,20 +2298,6 @@
     if (typeof ctx.roundRect === "function") { ctx.roundRect(x, y, w, h, r); return; }
     ctx.rect(x, y, w, h);
   }
-  function cardGrain(ctx, W, H) {
-    /* Very subtle noise: a few thousand 1px specks at low alpha.
-       Deterministic-ish and cheap; skipped silently if the
-       context cannot draw rects. */
-    try {
-      ctx.save();
-      for (let i = 0; i < 2200; i++) {
-        const a = 0.02 + Math.random() * 0.03;
-        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
-        ctx.fillRect(Math.floor(Math.random() * W), Math.floor(Math.random() * H), 1.5, 1.5);
-      }
-      ctx.restore();
-    } catch (e) { /* grain is decoration only */ }
-  }
   function cardBestReply(data) {
     const replies = Array.isArray(data.replies) ? data.replies : [];
     const smooth = replies.find(function (r) { return r && r.style === "smooth" && r.text; });
@@ -2252,28 +2308,185 @@
   function cardInsteadText(data) {
     return (data && typeof data.instead === "string" ? data.instead.trim() : "");
   }
+  /* Mode-correct tag for a reply: the reply-box labels for the
+     mode, uppercased (Smooth / Funny / Chill for rizz, reply,
+     opener, dry, shot and practice). */
+  function cardReplyTagText(data, reply) {
+    const rLabels = replyLabelsFor(data.mode);
+    const idx = { smooth: 0, funny: 1, chill: 2 }[reply.style];
+    return ((idx !== undefined ? rLabels[idx] : rLabels[0]) || "").toUpperCase();
+  }
+  function cardReplyTagBg(data, reply, pal) {
+    return { smooth: pal.tagSmooth, funny: pal.tagFunny, chill: pal.tagChill }[reply.style] || pal.tagSmooth;
+  }
+  function cardReplyTagFg(data, reply, pal) {
+    if (reply.style === "chill" && pal.tagChillFg) return pal.tagChillFg;
+    return "#ffffff";
+  }
+  /* 4-point sparkle, centred on (cx, cy) with outer radius r. */
+  function cardStar(ctx, cx, cy, r, color) {
+    const ir = r * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + ir, cy - ir);
+    ctx.lineTo(cx + r, cy);
+    ctx.lineTo(cx + ir, cy + ir);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - ir, cy + ir);
+    ctx.lineTo(cx - r, cy);
+    ctx.lineTo(cx - ir, cy - ir);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  /* Wrap text to maxWidth, capped at maxLines; when the text runs
+     over, the last line is trimmed with an ellipsis. Returns the
+     lines actually drawn. */
+  function cardFitLines(ctx, text, maxWidth, maxLines) {
+    const all = wrapCardText(ctx, text, maxWidth);
+    const lines = all.slice(0, maxLines);
+    if (all.length > maxLines && lines.length) {
+      let last = lines[lines.length - 1];
+      while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) last = last.slice(0, -1).trim();
+      lines[lines.length - 1] = last + "…";
+    }
+    return lines;
+  }
+  /* Section heading: a small sparkle + an uppercase letterspaced
+     label. y is the text baseline; returns the y of the content
+     top below it. */
+  function cardSectionLabel(ctx, text, y, color) {
+    cardStar(ctx, 102, y - 10, 12, color);
+    ctx.textAlign = "left";
+    ctx.fillStyle = color;
+    ctx.font = "900 30px Nunito, 'Inter', sans-serif";
+    try { ctx.letterSpacing = "4px"; } catch (e) { /* older canvas */ }
+    ctx.fillText(text.toUpperCase(), 126, y);
+    try { ctx.letterSpacing = "0px"; } catch (e) { /* older canvas */ }
+    return y + 18;
+  }
+  /* Soft "You wrote" / weakest-text bubble. Returns the bottom y. */
+  function drawCardOriginalBubble(ctx, x, top, w, text, pal, maxLines) {
+    ctx.font = "700 38px Nunito, 'Inter', sans-serif";
+    const lines = cardFitLines(ctx, text, w - 72, maxLines);
+    const h = 26 + lines.length * 52 + 26;
+    ctx.save();
+    cardRoundRect(ctx, x, top, w, h, 40);
+    ctx.fillStyle = pal.originalBg;
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = pal.originalFg;
+    ctx.textAlign = "left";
+    let ly = top + 26 + 38;
+    lines.forEach(function (line) { ctx.fillText(line, x + 36, ly); ly += 52; });
+    return top + h;
+  }
+  /* The roast — first sentence only, in a distinct gradient box.
+     Returns the bottom y. */
+  function drawCardRoastBox(ctx, x, top, w, data, pal) {
+    ctx.font = "800 44px Nunito, 'Inter', sans-serif";
+    const lines = cardFitLines(ctx, cardFirstSentence(data.roast), w - 78, 3);
+    const h = 30 + lines.length * 60 + 30;
+    const grad = ctx.createLinearGradient(x, top, x + w, top);
+    grad.addColorStop(0, pal.roastBg[0]);
+    grad.addColorStop(1, pal.roastBg[1]);
+    ctx.save();
+    cardRoundRect(ctx, x, top, w, h, 40);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = pal.roastFg;
+    ctx.textAlign = "left";
+    let ly = top + 30 + 44;
+    lines.forEach(function (line) { ctx.fillText(line, x + 39, ly); ly += 60; });
+    return top + h;
+  }
+  /* One tagged reply row: a soft bubble with a coloured tag pill
+     on the left and the reply text beside it. Returns the bottom
+     y of the row. Text is capped at 2 lines. opts: { bg, dashed,
+     dashColor } — the dashed form is the single "instead" row. */
+  function drawCardReplyRow(ctx, x, top, w, tagText, tagBg, tagFg, text, pal, opts) {
+    opts = opts || {};
+    ctx.font = "900 28px Nunito, 'Inter', sans-serif";
+    const tagW = ctx.measureText(tagText).width + 40;
+    const textX = x + 24 + tagW + 24;
+    const textW = x + w - 24 - textX;
+    ctx.font = "700 36px Nunito, 'Inter', sans-serif";
+    const lines = cardFitLines(ctx, text, textW, 2);
+    const rowH = Math.max(92, 24 + lines.length * 46 + 24);
+    ctx.save();
+    cardRoundRect(ctx, x, top, w, rowH, 36);
+    ctx.fillStyle = opts.bg || pal.replyBg;
+    ctx.fill();
+    if (opts.dashed) {
+      ctx.setLineDash([14, 10]);
+      ctx.strokeStyle = opts.dashColor || "#16a34a";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+    ctx.save();
+    cardRoundRect(ctx, x + 24, top + (rowH - 44) / 2, tagW, 44, 22);
+    ctx.fillStyle = tagBg;
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = tagFg || "#ffffff";
+    ctx.font = "900 28px Nunito, 'Inter', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(tagText, x + 24 + tagW / 2, top + (rowH - 44) / 2 + 31);
+    ctx.fillStyle = pal.ink;
+    ctx.font = "700 36px Nunito, 'Inter', sans-serif";
+    ctx.textAlign = "left";
+    let ly = top + 24 + 36;
+    lines.forEach(function (line) { ctx.fillText(line, textX, ly); ly += 46; });
+    return top + rowH;
+  }
   /* Empty-replies Don't-send fix: when there is no reply and no
      safe "instead" message, the card shows why not to send instead
-     of an empty bubble. */
-  function drawCardDontReason(ctx, W, top, data) {
-    const pal = cardPalette(data.mode);
-    const reason = (typeof data.dontSend === "string" ? data.dontSend.trim() : "") || "Don't send this one.";
+     of an empty bubble. Returns the bottom y. */
+  function drawCardDontReason(ctx, x, top, w, data, pal) {
     ctx.textAlign = "left";
-    ctx.fillStyle = pal.accent1;
-    ctx.font = "800 32px Inter, sans-serif";
-    ctx.fillText("DON'T SEND", 72, top);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "500 38px Inter, sans-serif";
-    const lines = wrapCardText(ctx, reason, W - 144);
-    let y = top + 56;
-    lines.slice(0, 3).forEach(function (line) { ctx.fillText(line, 72, y); y += 52; });
+    ctx.fillStyle = "#ff3b5c";
+    ctx.font = "800 32px 'Bricolage Grotesque', 'Nunito', sans-serif";
+    ctx.fillText("DON'T SEND", x, top + 32);
+    const reason = (typeof data.dontSend === "string" ? data.dontSend.trim() : "") || "Don't send this one.";
+    ctx.fillStyle = pal.ink;
+    ctx.font = "500 38px Nunito, 'Inter', sans-serif";
+    const lines = cardFitLines(ctx, reason, w, 3);
+    let y = top + 32 + 52;
+    lines.forEach(function (line) { ctx.fillText(line, x, y); y += 52; });
+    return y;
   }
-  function cardBestLabel(data) {
-    const rLabels = replyLabelsFor(data.mode);
-    const best = cardBestReply(data);
-    const styleIdx = { smooth: 0, funny: 1, chill: 2 };
-    const bi = best && styleIdx[best.style] !== undefined ? styleIdx[best.style] : 0;
-    return (rLabels[bi] || "").toUpperCase();
+  /* Roast variant's "Upgraded version": a tall bubble with a label
+     line at the top and the reply text below it. Returns bottom y. */
+  function drawCardUpgradedBubble(ctx, x, top, w, best, insteadText, data, pal) {
+    const H = 280;
+    const isInstead = !best;
+    const text = (best && best.text) || insteadText || "";
+    const label = best ? ("BEST REPLY · " + cardReplyTagText(data, best)) : "SAY THIS INSTEAD";
+    ctx.save();
+    cardRoundRect(ctx, x, top, w, H, 36);
+    ctx.fillStyle = isInstead ? "#f0fdf4" : pal.replyBg;
+    ctx.fill();
+    if (isInstead) {
+      ctx.setLineDash([14, 10]);
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+    ctx.textAlign = "left";
+    ctx.fillStyle = pal.sectionLabel;
+    ctx.font = "800 28px Nunito, 'Inter', sans-serif";
+    ctx.fillText(label, x + 36, top + 52);
+    ctx.fillStyle = pal.ink;
+    ctx.font = "500 38px Nunito, 'Inter', sans-serif";
+    const lines = cardFitLines(ctx, text, w - 72, 3);
+    let ly = top + 108;
+    lines.forEach(function (line) { ctx.fillText(line, x + 36, ly); ly += 52; });
+    return top + H;
   }
   function drawShareCard(data, input) {
     if (!data) return null;
@@ -2284,184 +2497,259 @@
     canvas.height = H;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    const pal = cardPalette(data.mode);
+    const pal = cardPalette(data);
     const isRoast = data.mode === "roast";
-    /* Rich dark gradient background, diagonal, with two soft
-       coloured glow blobs (top-right, bottom-left). */
+    const CX = 90;            /* content left edge */
+    const CW = 900;           /* content width */
+    const INK = pal.ink;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    /* Bright pastel frame: diagonal gradient + floating shapes
+       peeking in from the edges, drawn before the paper card. */
     const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, pal.bg[0]);
-    bg.addColorStop(0.5, pal.bg[1]);
+    bg.addColorStop(0.52, pal.bg[1]);
     bg.addColorStop(1, pal.bg[2]);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
-    const glow1 = ctx.createRadialGradient(W * 0.85, H * 0.12, 0, W * 0.85, H * 0.12, 520);
-    glow1.addColorStop(0, pal.glow1);
-    glow1.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow1;
-    ctx.fillRect(0, 0, W, H);
-    const glow2 = ctx.createRadialGradient(W * 0.1, H * 0.85, 0, W * 0.1, H * 0.85, 560);
-    glow2.addColorStop(0, pal.glow2);
-    glow2.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow2;
-    ctx.fillRect(0, 0, W, H);
-    cardGrain(ctx, W, H);
-    /* Top bar: wordmark left, gradient mode-badge pill right. */
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "800 40px Inter, sans-serif";
-    ctx.fillText("BEFOREYOUSAY", 72, 116);
-    const modeLabel = cardModeLabel(data.mode).toUpperCase();
-    ctx.font = "800 28px Inter, sans-serif";
-    const pillW = ctx.measureText(modeLabel).width + 56;
-    const pillX = W - 72 - pillW;
-    const badge = ctx.createLinearGradient(pillX, 0, pillX + pillW, 0);
-    badge.addColorStop(0, pal.accent1);
-    badge.addColorStop(1, pal.accent2);
+    cardStar(ctx, 1052, 130, 30, pal.shapeA);
     ctx.save();
-    ctx.shadowColor = pal.accent1;
-    ctx.shadowBlur = 24;
-    cardRoundRect(ctx, pillX, 78, pillW, 56, 28);
-    ctx.fillStyle = badge;
-    ctx.fill();
+    ctx.translate(28, 1740);
+    ctx.strokeStyle = pal.shapeB;
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = "#160a2e";
-    ctx.textAlign = "center";
-    ctx.fillText(modeLabel, pillX + pillW / 2, 116);
-    /* Big score: gradient-filled number with a neon glow, a
-       clearer stylised "/10", then the score label and the
-       personality line (the result label, bolder than before). */
-    const score10 = cardScore10(data);
-    ctx.textAlign = "center";
-    const scoreGrad = ctx.createLinearGradient(W / 2 - 260, 0, W / 2 + 260, 0);
-    scoreGrad.addColorStop(0, pal.accent1);
-    scoreGrad.addColorStop(1, pal.accent2);
     ctx.save();
-    ctx.shadowColor = pal.accent1;
-    ctx.shadowBlur = 55;
-    ctx.fillStyle = scoreGrad;
-    ctx.font = "800 270px Inter, sans-serif";
-    const numW = ctx.measureText(score10).width;
-    ctx.fillText(score10, W / 2 - 90, 520);
+    ctx.translate(1052, 1760); ctx.rotate(20 * Math.PI / 180);
+    ctx.fillStyle = pal.shapeC;
+    cardRoundRect(ctx, -24, -24, 48, 48, 12); ctx.fill();
     ctx.restore();
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.font = "italic 800 96px Inter, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("/10", W / 2 - 90 + numW / 2 + 24, 520);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "800 42px Inter, sans-serif";
-    try { ctx.letterSpacing = "10px"; } catch (e) { /* older canvas */ }
-    ctx.fillText(pal.scoreLabel, W / 2, 600);
-    try { ctx.letterSpacing = "0px"; } catch (e) { /* older canvas */ }
-    if (data.label) {
-      const labGrad = ctx.createLinearGradient(W / 2 - 200, 0, W / 2 + 200, 0);
-      labGrad.addColorStop(0, pal.accent1);
-      labGrad.addColorStop(1, pal.accent2);
-      ctx.fillStyle = labGrad;
-      ctx.font = "800 46px Inter, sans-serif";
-      ctx.fillText(String(data.label), W / 2, 668);
-    }
-    /* The roast — first sentence only, bigger in the roast variant. */
-    const roastSize = isRoast ? 48 : 44;
-    ctx.textAlign = "left";
-    ctx.fillStyle = pal.accent1;
-    ctx.font = "800 32px Inter, sans-serif";
-    ctx.fillText("THE ROAST", 72, 800);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "500 " + roastSize + "px Inter, sans-serif";
-    const roastLines = wrapCardText(ctx, cardFirstSentence(data.roast), W - 144);
-    let y = 800 + roastSize + 22;
-    roastLines.slice(0, 3).forEach(function (line) { ctx.fillText(line, 72, y); y += roastSize + 18; });
-    if (isRoast) {
-      /* Roast variant: your weakest text, then the upgraded
-         version in the bubble, then a pro tip at the bottom. */
-      ctx.fillStyle = "#ff7ab8";
-      ctx.font = "800 32px Inter, sans-serif";
-      ctx.fillText("YOUR WEAKEST TEXT", 72, 1030);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.font = "500 38px Inter, sans-serif";
-      const weakLines = wrapCardText(ctx, String(input || "").trim() || "Your original text", W - 144);
-      let wy = 1086;
-      weakLines.slice(0, 2).forEach(function (line) { ctx.fillText(line, 72, wy); wy += 52; });
-      if (cardBestReply(data) || cardInsteadText(data)) {
-        ctx.fillStyle = pal.accent1;
-        ctx.font = "800 32px Inter, sans-serif";
-        ctx.fillText("UPGRADED VERSION", 72, 1240);
-        drawCardBubble(ctx, W, 1272, 300, data);
-      } else {
-        drawCardDontReason(ctx, W, 1240, data);
-      }
-      if (data.tip) {
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 30px Inter, sans-serif";
-        ctx.fillText("PRO TIP:", 72, 1660);
-        ctx.fillStyle = "rgba(255,255,255,0.85)";
-        ctx.font = "500 34px Inter, sans-serif";
-        const tipLines = wrapCardText(ctx, String(data.tip), W - 144);
-        let ty = 1708;
-        tipLines.slice(0, 2).forEach(function (line) { ctx.fillText(line, 72, ty); ty += 46; });
-      }
-    } else {
-      /* Every other mode: "Send this instead" + the best reply
-         in the glowing gradient-border bubble. */
-      if (cardBestReply(data) || cardInsteadText(data)) {
-        ctx.fillStyle = pal.accent1;
-        ctx.font = "800 32px Inter, sans-serif";
-        ctx.fillText("SEND THIS INSTEAD", 72, 1150);
-        drawCardBubble(ctx, W, 1182, 340, data);
-      } else {
-        drawCardDontReason(ctx, W, 1150, data);
-      }
-    }
-    /* Bottom branding, heavier than the old card: the site line
-       bold, plus a small save/share mark row. */
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "800 44px Inter, sans-serif";
-    ctx.fillText("beforeyousay.com", W / 2, 1840);
-    ctx.fillStyle = "rgba(255,255,255,0.6)";
-    ctx.font = "700 28px Inter, sans-serif";
-    ctx.fillText("↓  Save      ↗  Share", W / 2, 1892);
-    return canvas;
-  }
-  /* The glowing gradient-border message bubble, shared by the
-     normal and roast card layouts. x/y/w fixed to the card grid;
-     the reply text wraps inside at high contrast. */
-  function drawCardBubble(ctx, W, top, height, data) {
-    const pal = cardPalette(data.mode);
-    const BX = 72, BW = W - 144;
-    const border = ctx.createLinearGradient(BX, 0, BX + BW, 0);
-    border.addColorStop(0, pal.bubbleBorder[0]);
-    border.addColorStop(1, pal.bubbleBorder[1]);
+    cardStar(ctx, 28, 420, 22, pal.shapeD);
+    /* Inner paper card: soft shadow, white ring. */
     ctx.save();
-    ctx.shadowColor = pal.accent1;
-    ctx.shadowBlur = 32;
-    cardRoundRect(ctx, BX, top, BW, height, 36);
-    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.shadowColor = "rgba(36,27,58,0.28)";
+    ctx.shadowBlur = 42;
+    ctx.shadowOffsetY = 20;
+    cardRoundRect(ctx, 30, 30, 1020, 1860, 56);
+    ctx.fillStyle = pal.paper;
     ctx.fill();
     ctx.restore();
     ctx.save();
-    cardRoundRect(ctx, BX, top, BW, height, 36);
-    ctx.strokeStyle = border;
-    ctx.lineWidth = 5;
+    cardRoundRect(ctx, 33, 33, 1014, 1854, 53);
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
-    const best = cardBestReply(data);
-    const bestLabel = cardBestLabel(data);
-    /* Empty-replies Don't-send fix: with no replies, the bubble
-       shows the one safe "instead" message instead of an empty box. */
-    const bubbleText = (best && best.text) || cardInsteadText(data);
-    const bubbleLabel = best ? ("BEST REPLY" + (bestLabel ? " · " + bestLabel : "")) : "SAY THIS INSTEAD";
+    /* Header: gradient sparkle icon + BeforeYouSay wordmark left,
+       rotated gradient mode pill right. */
+    const iconGrad = ctx.createLinearGradient(90, 86, 144, 140);
+    iconGrad.addColorStop(0, pal.wmIcon[0]);
+    iconGrad.addColorStop(1, pal.wmIcon[1]);
+    ctx.save();
+    ctx.shadowColor = "rgba(36,27,58,0.25)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 6;
+    cardRoundRect(ctx, 90, 86, 54, 54, 16);
+    ctx.fillStyle = iconGrad;
+    ctx.fill();
+    ctx.restore();
+    cardStar(ctx, 117, 113, 17, "#ffffff");
     ctx.textAlign = "left";
-    ctx.fillStyle = pal.accent1;
-    ctx.font = "800 28px Inter, sans-serif";
-    ctx.fillText(bubbleLabel, BX + 36, top + 52);
+    ctx.font = "800 46px 'Bricolage Grotesque', 'Nunito', sans-serif";
+    let wx = 158;
+    ctx.fillStyle = INK;
+    ctx.fillText("Before", wx, 128);
+    wx += ctx.measureText("Before").width;
+    ctx.fillStyle = pal.wmAccent;
+    ctx.fillText("You", wx, 128);
+    wx += ctx.measureText("You").width;
+    ctx.fillStyle = INK;
+    ctx.fillText("Say", wx, 128);
+    const modeLabel = cardModeLabel(data.mode).toUpperCase();
+    ctx.font = "900 34px Nunito, 'Inter', sans-serif";
+    const pillW = ctx.measureText(modeLabel).width + 60;
+    const pillH = 58;
+    const pillX = 990 - pillW;
+    const pillY = 84;
+    const pillGrad = ctx.createLinearGradient(pillX, 0, pillX + pillW, 0);
+    pillGrad.addColorStop(0, pal.modePill[0]);
+    pillGrad.addColorStop(1, pal.modePill[1]);
+    ctx.save();
+    ctx.translate(pillX + pillW / 2, pillY + pillH / 2);
+    ctx.rotate(pal.modeRotate * Math.PI / 180);
+    ctx.shadowColor = "rgba(36,27,58,0.28)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
+    cardRoundRect(ctx, -pillW / 2, -pillH / 2, pillW, pillH, 29);
+    ctx.fillStyle = pillGrad;
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(pillX + pillW / 2, pillY + pillH / 2);
+    ctx.rotate(pal.modeRotate * Math.PI / 180);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "500 38px Inter, sans-serif";
-    const lines = wrapCardText(ctx, bubbleText || "", BW - 72);
-    let y = top + 108;
-    lines.slice(0, 4).forEach(function (line) { ctx.fillText(line, BX + 36, y); y += 52; });
+    ctx.textAlign = "center";
+    ctx.fillText(modeLabel, 0, 12);
+    ctx.restore();
+    /* Score zone: soft glow blob behind a huge glowing score,
+       then the score label and the verdict pill. */
+    ctx.save();
+    ctx.translate(540, 465);
+    ctx.scale(1.9, 0.8);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 180);
+    glow.addColorStop(0, pal.glow[0]);
+    glow.addColorStop(0.7, pal.glow[1]);
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 0, 180, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    /* Sticker: high/mid top-right, low top-left. */
+    const st = pal.sticker;
+    ctx.font = "800 34px 'Bricolage Grotesque', 'Nunito', sans-serif";
+    const stW = ctx.measureText(st.text).width + 68;
+    const stH = 58;
+    const stCX = st.side === "left" ? CX + stW / 2 : 990 - stW / 2;
+    const stCY = 292 + stH / 2;
+    ctx.save();
+    ctx.translate(stCX, stCY);
+    ctx.rotate(st.rotate * Math.PI / 180);
+    cardRoundRect(ctx, -stW / 2, -stH / 2 + 6, stW, stH, 20);
+    ctx.fillStyle = INK;
+    ctx.fill();
+    cardRoundRect(ctx, -stW / 2, -stH / 2, stW, stH, 20);
+    ctx.fillStyle = st.bg;
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = st.fg;
+    ctx.textAlign = "center";
+    ctx.fillText(st.text, 0, 12);
+    ctx.restore();
+    /* Huge score: number + a clearer "/10". */
+    const score10 = cardScore10(data);
+    ctx.textAlign = "left";
+    ctx.font = "800 170px 'Bricolage Grotesque', 'Nunito', sans-serif";
+    const numW = ctx.measureText(score10).width;
+    ctx.font = "700 88px 'Bricolage Grotesque', 'Nunito', sans-serif";
+    const slashW = ctx.measureText("/10").width;
+    const totalW = numW + 24 + slashW;
+    const sx = 540 - totalW / 2;
+    ctx.save();
+    ctx.shadowColor = pal.scoreShadow;
+    ctx.shadowBlur = 32;
+    ctx.fillStyle = pal.score;
+    ctx.font = "800 170px 'Bricolage Grotesque', 'Nunito', sans-serif";
+    ctx.fillText(score10, sx, 530);
+    ctx.restore();
+    ctx.fillStyle = pal.inkSoft;
+    ctx.font = "700 88px 'Bricolage Grotesque', 'Nunito', sans-serif";
+    ctx.fillText("/10", sx + numW + 24, 530);
+    /* Score label + verdict pill. */
+    ctx.textAlign = "center";
+    ctx.fillStyle = pal.inkSoft;
+    ctx.font = "700 36px 'Bricolage Grotesque', 'Nunito', sans-serif";
+    try { ctx.letterSpacing = "8px"; } catch (e) { /* older canvas */ }
+    ctx.fillText(pal.scoreLabel, 540, 596);
+    try { ctx.letterSpacing = "0px"; } catch (e) { /* older canvas */ }
+    let y = 748;
+    if (data.label) {
+      ctx.font = "700 46px 'Bricolage Grotesque', 'Nunito', sans-serif";
+      const vW = ctx.measureText(String(data.label)).width + 84;
+      const vH = 64;
+      const vCX = 540, vCY = 624 + vH / 2;
+      ctx.save();
+      ctx.translate(vCX, vCY);
+      ctx.rotate((pal.verdictRotate || 0) * Math.PI / 180);
+      cardRoundRect(ctx, -vW / 2, -vH / 2, vW, vH, 32);
+      ctx.fillStyle = pal.verdictBg;
+      ctx.fill();
+      ctx.fillStyle = pal.verdictFg;
+      ctx.textAlign = "center";
+      ctx.fillText(String(data.label), 0, 16);
+      ctx.restore();
+      y = 748;
+    }
+    const replies = Array.isArray(data.replies) ? data.replies : [];
+    const shownReplies = replies.filter(function (r) { return r && typeof r.text === "string" && r.text.trim(); });
+    const insteadText = cardInsteadText(data);
+    const best = cardBestReply(data);
+    if (isRoast) {
+      /* Roast variant: roast box, weakest text, upgraded version,
+         pro tip — same bright frame and score-band palette. */
+      y = cardSectionLabel(ctx, "The Roast", y, pal.sectionLabel);
+      y = drawCardRoastBox(ctx, CX, y, CW, data, pal);
+      y += 40;
+      y = cardSectionLabel(ctx, "Your weakest text", y, pal.sectionLabel);
+      const weakText = String(input || "").trim() || "Your original text";
+      y = drawCardOriginalBubble(ctx, CX, y, CW, weakText, pal, 2);
+      y += 40;
+      if (best || insteadText) {
+        y = cardSectionLabel(ctx, "Upgraded version", y, pal.sectionLabel);
+        y = drawCardUpgradedBubble(ctx, CX, y, CW, best, insteadText, data, pal);
+      } else {
+        y = drawCardDontReason(ctx, CX, y, CW, data, pal);
+      }
+      if (data.tip) {
+        /* Pro tip sits near the bottom, as on the dark card. */
+        ctx.textAlign = "left";
+        ctx.fillStyle = INK;
+        ctx.font = "800 30px 'Bricolage Grotesque', 'Nunito', sans-serif";
+        ctx.fillText("PRO TIP:", CX, 1680);
+        ctx.fillStyle = pal.inkSoft;
+        ctx.font = "500 34px Nunito, 'Inter', sans-serif";
+        const tipLines = cardFitLines(ctx, String(data.tip), CW, 2);
+        let ty = 1728;
+        tipLines.forEach(function (line) { ctx.fillText(line, CX, ty); ty += 46; });
+      }
+    } else {
+      y = cardSectionLabel(ctx, "You wrote", y, pal.sectionLabel);
+      const origText = String(input || "").trim() || "Original text not saved for this check.";
+      y = drawCardOriginalBubble(ctx, CX, y, CW, origText, pal, 2);
+      y += 40;
+      y = cardSectionLabel(ctx, "The Roast", y, pal.sectionLabel);
+      y = drawCardRoastBox(ctx, CX, y, CW, data, pal);
+      y += 40;
+      if (shownReplies.length) {
+        y = cardSectionLabel(ctx, "Send this instead", y, pal.sectionLabel);
+        shownReplies.slice(0, 3).forEach(function (r) {
+          y = drawCardReplyRow(ctx, CX, y, CW, cardReplyTagText(data, r), cardReplyTagBg(data, r, pal), cardReplyTagFg(data, r, pal), r.text, pal, {});
+          y += 18;
+        });
+      } else if (insteadText) {
+        y = cardSectionLabel(ctx, "Say this instead", y, pal.sectionLabel);
+        y = drawCardReplyRow(ctx, CX, y, CW, "Instead", "#16a34a", "#ffffff", insteadText, pal, { bg: "#f0fdf4", dashed: true, dashColor: "#16a34a" });
+        ctx.textAlign = "center";
+        ctx.fillStyle = pal.inkSoft;
+        ctx.font = "800 32px Nunito, 'Inter', sans-serif";
+        const noteLines = cardFitLines(ctx, "One calm text. That's the whole fix — the other replies got benched with the original.", CW, 2);
+        let ny = y + 24 + 32;
+        noteLines.forEach(function (line) { ctx.fillText(line, 540, ny); ny += 44; });
+        y = ny;
+      } else {
+        y = drawCardDontReason(ctx, CX, y, CW, data, pal);
+      }
+    }
+    /* Footer: checked line left, site pill right. */
+    ctx.textAlign = "left";
+    ctx.fillStyle = pal.inkSoft;
+    ctx.font = "900 32px Nunito, 'Inter', sans-serif";
+    ctx.fillText("Checked with BeforeYouSay", CX, 1839);
+    const urlText = "beforeyousay.com";
+    ctx.font = "700 34px 'Bricolage Grotesque', 'Nunito', sans-serif";
+    const urlW = ctx.measureText(urlText).width + 56;
+    const urlGrad = ctx.createLinearGradient(990 - urlW, 0, 990, 0);
+    urlGrad.addColorStop(0, pal.urlBg[0]);
+    urlGrad.addColorStop(1, pal.urlBg[1]);
+    ctx.save();
+    cardRoundRect(ctx, 990 - urlW, 1798, urlW, 58, 29);
+    ctx.fillStyle = urlGrad;
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.fillText(urlText, 990 - urlW / 2, 1839);
+    return canvas;
   }
   /* Before/After share: one landscape image with the pair side by
      side — left "Original" (muted rose, the user's original text,
