@@ -476,6 +476,7 @@
           <p class="rizz-result-label" style="color: #4d7c0f;">Next time</p>
           <p id="rizz-tip" class="leading-relaxed"></p>
         </div>
+        <div id="rizz-replies-wrap">
         <div>
           <p id="rizz-reply-label-1" class="rizz-result-label" style="color: #6f6888;">Smooth</p>
           <div class="rizz-result-card relative p-5 rounded-2xl" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">
@@ -500,6 +501,15 @@
         <div class="pt-1">
           <button id="rizz-copy-all-btn" type="button" class="w-full py-3 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #f0ebfb; border-color: #d9d2f0">Copy all three replies</button>
         </div>
+        </div>
+        <div id="rizz-instead-wrap" class="hidden">
+          <p class="rizz-result-label" style="color: #6f6888;">Say this instead</p>
+          <div class="rizz-result-card relative p-5 rounded-2xl" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">
+            <p id="rizz-instead" class="whitespace-pre-wrap leading-relaxed text-base pr-16 font-medium"></p>
+            <button onclick="copyText('rizz-instead', this)" class="copy-btn absolute top-3 right-3 text-xs font-bold px-3 py-2.5 rounded-lg" style="background: rgba(255,255,255,0.25); color: #fff;">Copy</button>
+          </div>
+        </div>
+        <p id="rizz-no-replies" class="hidden text-sm leading-relaxed p-5 rounded-2xl border" style="color: #4a4364; background: #ffffff; border-color: #e9e4f8;">No replies for this one — it's a don't send.</p>
         <div id="rizz-sent-wrap" class="pt-2">
           <button id="rizz-sent-btn" type="button" class="w-full py-3 px-6 rounded-2xl border font-bold transition-all duration-200" style="background: #f0ebfb; border-color: #d9d2f0">I sent it</button>
           <div id="rizz-outcome-btns" class="hidden">
@@ -1345,7 +1355,7 @@
         + (outcomeLine(it) ? '<p class="text-xs font-bold leading-relaxed mb-3" style="color: #5b2df0;">' + escapeHtml(outcomeLine(it)) + '</p>' : '')
         + (it.sent && !it.outcome ? '<p class="text-xs leading-relaxed mb-3" style="color: #b45309;">Sent — waiting to hear what happened.</p>' : '')
         + '<div class="flex gap-2"><button data-history-view="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: linear-gradient(90deg, #f46053, #ff2e88 35%, #7c3aed 65%, #38bdf8); color: #fff;">Open</button>'
-        + '<button data-history-copy="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: #ffffff; border: 1px solid #d9d2f0;">Copy best</button>'
+        + (best ? '<button data-history-copy="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: #ffffff; border: 1px solid #d9d2f0;">Copy best</button>' : '')
         + '<button data-history-delete="' + escapeHtml(it.id) + '" class="px-3 py-2 rounded-lg text-xs font-bold" style="background: #fef2f2; color: #dc2626;">Delete</button></div></article>';
     }).join("");
     renderPlan(); /* A check was added, cleared or deleted, so today's remaining checks changed too */
@@ -2237,6 +2247,27 @@
     const smooth = replies.find(function (r) { return r && r.style === "smooth" && r.text; });
     return smooth || replies[0] || null;
   }
+  /* Empty-replies Don't-send fix: the one safe "instead" message
+     ("" when there is none — old stored results have no field). */
+  function cardInsteadText(data) {
+    return (data && typeof data.instead === "string" ? data.instead.trim() : "");
+  }
+  /* Empty-replies Don't-send fix: when there is no reply and no
+     safe "instead" message, the card shows why not to send instead
+     of an empty bubble. */
+  function drawCardDontReason(ctx, W, top, data) {
+    const pal = cardPalette(data.mode);
+    const reason = (typeof data.dontSend === "string" ? data.dontSend.trim() : "") || "Don't send this one.";
+    ctx.textAlign = "left";
+    ctx.fillStyle = pal.accent1;
+    ctx.font = "800 32px Inter, sans-serif";
+    ctx.fillText("DON'T SEND", 72, top);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "500 38px Inter, sans-serif";
+    const lines = wrapCardText(ctx, reason, W - 144);
+    let y = top + 56;
+    lines.slice(0, 3).forEach(function (line) { ctx.fillText(line, 72, y); y += 52; });
+  }
   function cardBestLabel(data) {
     const rLabels = replyLabelsFor(data.mode);
     const best = cardBestReply(data);
@@ -2353,10 +2384,14 @@
       const weakLines = wrapCardText(ctx, String(input || "").trim() || "Your original text", W - 144);
       let wy = 1086;
       weakLines.slice(0, 2).forEach(function (line) { ctx.fillText(line, 72, wy); wy += 52; });
-      ctx.fillStyle = pal.accent1;
-      ctx.font = "800 32px Inter, sans-serif";
-      ctx.fillText("UPGRADED VERSION", 72, 1240);
-      drawCardBubble(ctx, W, 1272, 300, data);
+      if (cardBestReply(data) || cardInsteadText(data)) {
+        ctx.fillStyle = pal.accent1;
+        ctx.font = "800 32px Inter, sans-serif";
+        ctx.fillText("UPGRADED VERSION", 72, 1240);
+        drawCardBubble(ctx, W, 1272, 300, data);
+      } else {
+        drawCardDontReason(ctx, W, 1240, data);
+      }
       if (data.tip) {
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 30px Inter, sans-serif";
@@ -2370,10 +2405,14 @@
     } else {
       /* Every other mode: "Send this instead" + the best reply
          in the glowing gradient-border bubble. */
-      ctx.fillStyle = pal.accent1;
-      ctx.font = "800 32px Inter, sans-serif";
-      ctx.fillText("SEND THIS INSTEAD", 72, 1150);
-      drawCardBubble(ctx, W, 1182, 340, data);
+      if (cardBestReply(data) || cardInsteadText(data)) {
+        ctx.fillStyle = pal.accent1;
+        ctx.font = "800 32px Inter, sans-serif";
+        ctx.fillText("SEND THIS INSTEAD", 72, 1150);
+        drawCardBubble(ctx, W, 1182, 340, data);
+      } else {
+        drawCardDontReason(ctx, W, 1150, data);
+      }
     }
     /* Bottom branding, heavier than the old card: the site line
        bold, plus a small save/share mark row. */
@@ -2410,13 +2449,17 @@
     ctx.restore();
     const best = cardBestReply(data);
     const bestLabel = cardBestLabel(data);
+    /* Empty-replies Don't-send fix: with no replies, the bubble
+       shows the one safe "instead" message instead of an empty box. */
+    const bubbleText = (best && best.text) || cardInsteadText(data);
+    const bubbleLabel = best ? ("BEST REPLY" + (bestLabel ? " · " + bestLabel : "")) : "SAY THIS INSTEAD";
     ctx.textAlign = "left";
     ctx.fillStyle = pal.accent1;
     ctx.font = "800 28px Inter, sans-serif";
-    ctx.fillText("BEST REPLY" + (bestLabel ? " · " + bestLabel : ""), BX + 36, top + 52);
+    ctx.fillText(bubbleLabel, BX + 36, top + 52);
     ctx.fillStyle = "#ffffff";
     ctx.font = "500 38px Inter, sans-serif";
-    const lines = wrapCardText(ctx, (best && best.text) || "", BW - 72);
+    const lines = wrapCardText(ctx, bubbleText || "", BW - 72);
     let y = top + 108;
     lines.slice(0, 4).forEach(function (line) { ctx.fillText(line, BX + 36, y); y += 52; });
   }
@@ -2492,11 +2535,14 @@
     ctx.fillText("FIXED", RX + 44, PY + 64);
     ctx.fillStyle = "rgba(255,255,255,0.7)";
     ctx.font = "500 30px Inter, sans-serif";
-    ctx.fillText("Better version", RX + 44, PY + 112);
     const best = cardBestReply(data);
+    const fixInstead = cardInsteadText(data);
+    const fixBody = (best && best.text) || fixInstead ||
+      ((typeof data.dontSend === "string" ? data.dontSend.trim() : "") || "Don't send this one.");
+    ctx.fillText((best || fixInstead) ? "Better version" : "Why not", RX + 44, PY + 112);
     ctx.fillStyle = "#ffffff";
     ctx.font = "500 36px Inter, sans-serif";
-    const fixLines = wrapCardText(ctx, (best && best.text) || "", PW - 88);
+    const fixLines = wrapCardText(ctx, fixBody, PW - 88);
     let fy = PY + 180;
     fixLines.slice(0, 6).forEach(function (line) { ctx.fillText(line, RX + 44, fy); fy += 50; });
     ctx.fillStyle = "#d4ff3f";
@@ -2741,6 +2787,23 @@
     document.getElementById("rizz-reply-smooth").textContent = (smooth && smooth.text) || (replies[0] && replies[0].text) || "";
     document.getElementById("rizz-reply-funny").textContent = (funny && funny.text) || (replies[1] && replies[1].text) || "";
     document.getElementById("rizz-reply-chill").textContent = (chill && chill.text) || (replies[2] && replies[2].text) || "";
+    /* Empty-replies Don't-send fix (2 Dec 2026): a "dont" verdict
+       carries replies [] by design, so the three boxes would be
+       empty. When the backend sent one safe "instead" message, show
+       it as a single "Say this instead" card; when there is no safe
+       alternative, show a short note instead. Otherwise the three
+       replies show as before. Toggled on every call, so any result
+       can follow any other. */
+    const hasReplies = replies.some(function (r) { return r && r.text && String(r.text).trim(); });
+    const insteadText = (typeof data.instead === "string" ? data.instead.trim() : "");
+    const repliesWrap = document.getElementById("rizz-replies-wrap");
+    const insteadWrap = document.getElementById("rizz-instead-wrap");
+    const insteadEl = document.getElementById("rizz-instead");
+    const noRepliesEl = document.getElementById("rizz-no-replies");
+    if (repliesWrap) repliesWrap.classList.toggle("hidden", !hasReplies);
+    if (insteadEl) insteadEl.textContent = insteadText;
+    if (insteadWrap) insteadWrap.classList.toggle("hidden", !(data.verdict === "dont" && insteadText));
+    if (noRepliesEl) noRepliesEl.classList.toggle("hidden", !(!hasReplies && !insteadText));
     /* Five-changes-v2: the three reply-box labels follow the mode. */
     const rLabels = replyLabelsFor(data.mode);
     ["rizz-reply-label-1", "rizz-reply-label-2", "rizz-reply-label-3"].forEach(function (id, i) {
@@ -2778,7 +2841,17 @@
   function rizzShareText(data) {
     if (!data) return "";
     const best = rizzBestReply({ type: "rizz", result: data });
-    return "Verdict: " + (VERDICT_LABELS[data.verdict] || "") + "\nRizz score: " + cardScore10(data) + "/10\nBetter reply: " + best + "\nbeforeyousay.com";
+    /* Empty-replies Don't-send fix: with no replies, the TikTok
+       caption carries the safe "instead" line — or the reason —
+       instead of an empty "Better reply:" line. */
+    const insteadText = (typeof data.instead === "string" ? data.instead.trim() : "");
+    const dontReason = (typeof data.dontSend === "string" ? data.dontSend.trim() : "");
+    const lines = ["Verdict: " + (VERDICT_LABELS[data.verdict] || ""), "Rizz score: " + cardScore10(data) + "/10"];
+    if (best) lines.push("Better reply: " + best);
+    else if (insteadText) lines.push("Say this instead: " + insteadText);
+    else if (dontReason) lines.push("Why not: " + dontReason);
+    lines.push("beforeyousay.com");
+    return lines.join("\n");
   }
 
   function updateRizzCheckButton() {
